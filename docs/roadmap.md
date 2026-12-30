@@ -2,7 +2,8 @@
 
 ## Agora — base do projeto
 - [x] Demo de prospecção em arquivo único, com dados fictícios e personalização por URL
-- [ ] Repositório no GitHub com a demo versionada
+- [x] Repositório no GitHub com a demo versionada
+- [x] Código organizado em arquivos separados (`index.html`, `css/styles.css`, `js/data.js`, `js/app.js`), sem mudar visual nem comportamento
 
 ## Próximas melhorias da demo (prospecção)
 - [ ] Revisar textos e telas com base nas respostas das primeiras abordagens

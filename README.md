@@ -4,7 +4,17 @@ Sistema de gestão para nutricionistas organizarem a rotina do consultório sem 
 
 ## Estado atual
 
-Esta é a **versão demo** usada na prospecção: um arquivo único (`index.html`), com dados fictícios de demonstração e personalização rápida por parâmetros de URL (nome, cidade, Instagram e cor da profissional), para gerar uma demo com a marca de cada prospectada.
+Esta é a **versão demo** usada na prospecção: HTML, CSS e JavaScript em arquivos separados, sem framework e sem build, com dados fictícios de demonstração e personalização rápida por parâmetros de URL (nome, cidade, Instagram e cor da profissional), para gerar uma demo com a marca de cada prospectada.
+
+## Estrutura de arquivos
+
+```
+index.html      marcação das telas
+css/styles.css  todos os estilos (temas de cor incluídos)
+js/data.js      dados fictícios de demonstração (pacientes, consultas, alimentos, plano)
+js/app.js       lógica e interface (navegação, personalização, telas, mensagens)
+docs/roadmap.md próximas melhorias
+```
 
 Funcionalidades da demo:
 
@@ -18,7 +28,13 @@ Funcionalidades da demo:
 
 ## Como abrir
 
-Abra `index.html` no navegador. Não há build nem dependências além da fonte web.
+Abra `index.html` no navegador — funciona direto do arquivo (`file://`), sem servidor, porque os scripts são clássicos (sem módulos). Não há build nem dependências além da fonte web. Se preferir servir localmente, como numa hospedagem estática:
+
+```
+python3 -m http.server 8000
+```
+
+e abra `http://localhost:8000`.
 
 Personalização por URL (exemplo):
 
