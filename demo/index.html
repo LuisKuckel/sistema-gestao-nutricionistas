@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="verde">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Demo — Sistema para Nutricionistas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="avatar" data-pro-initials>CD</div>
+      <div><b data-pro-name>Dra. Camila Duarte</b><span data-pro-clinic>NutriVida Consultório</span><span class="pro-meta" data-pro-meta></span></div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <div class="price-card">
+        <small>Sistema completo</small>
+        <b>R$ 397</b>
+        <span>pagamento único · personalizado com seu nome e sua marca</span>
+      </div>
+      <button class="btn-personalizar" data-action="open-personalize">Personalizar demo</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Topo (mobile) -->
+    <div class="mobile-top">
+      <div class="avatar" data-pro-initials>CD</div>
+      <div><b data-pro-name>Dra. Camila Duarte</b><span data-pro-clinic>NutriVida Consultório</span><span class="pro-meta" data-pro-meta></span></div>
+      <button class="btn-personalizar" data-action="open-personalize">Personalizar</button>
+    </div>
+
+    <div class="topbar">
+      <span class="demo-badge">Demonstração · dados fictícios</span>
+      <span class="spacer"></span>
+      <button class="btn" data-action="open-personalize">Trocar nome e marca</button>
+      <button class="btn btn-primary" data-action="new-record">+ Registrar consulta</button>
+    </div>
+
+    <!-- ============ HOJE ============ -->
+    <section class="view active" id="view-hoje">
+      <div class="hero">
+        <div>
+          <h1 id="greeting">Bom dia, Dra. Camila</h1>
+          <p id="heroSummary"></p>
+          <div class="hero-meta"><span data-pro-focus></span><span data-pro-city></span><span data-pro-insta></span></div>
+        </div>
+        <div class="date-chip"><b id="dateDay">–</b><span id="dateLabel">–</span></div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="grid">
+        <div class="card col-7">
+          <div class="card-head">
+            <div><h2>Consultas de hoje</h2><p class="sub">Confirme presença e registre o atendimento em segundos.</p></div>
+          </div>
+          <div id="appointments"></div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-head">
+            <div><h2>Pacientes para chamar</h2><p class="sub">Quem precisa de você hoje — sem depender da memória.</p></div>
+            <span class="spacer"></span><span class="tag tag-amber" id="callCount"></span>
+          </div>
+          <div id="callList"></div>
+        </div>
+
+        <div class="card col-7">
+          <div class="card-head">
+            <div><h2>Planos para entregar</h2><p class="sub">Monte no sistema e marque como entregue quando enviar.</p></div>
+            <span class="spacer"></span><span class="tag tag-blue" id="deliveryCount"></span>
+          </div>
+          <div id="deliveries"></div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-head">
+            <div><h2>Financeiro rápido</h2><p class="sub">Quem pagou, quem deve e o que entra esta semana.</p></div>
+          </div>
+          <div id="financeMini"></div>
+          <div class="actions"><button class="btn btn-soft" data-action="goto" data-view="financeiro">Ver financeiro completo</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PACIENTES ============ -->
+    <section class="view" id="view-pacientes">
+      <div class="patients-layout">
+        <div class="card">
+          <div class="card-head"><div><h2>Pacientes</h2><p class="sub">Toque em um paciente para ver a ficha e a evolução.</p></div></div>
+          <input class="search" id="patientSearch" type="search" placeholder="Buscar paciente…" aria-label="Buscar paciente">
+          <div id="patientList"></div>
+        </div>
+        <div class="card" id="patientDetail"></div>
+      </div>
+    </section>
+
+    <!-- ============ PLANO ALIMENTAR ============ -->
+    <section class="view" id="view-plano">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Montar plano alimentar</h2>
+          <p class="sub">Escolha o paciente, defina as metas e adicione os alimentos. O sistema soma calorias e proteína e avisa sobre alergias.</p></div>
+        </div>
+        <div class="field" style="max-width:420px">
+          <label for="planPatient">Paciente</label>
+          <select id="planPatient"></select>
+        </div>
+        <div id="planAllergy" style="margin-top:14px"></div>
+        <div class="metas">
+          <div class="field"><label for="metaKcal">Meta de calorias (kcal/dia)</label><input id="metaKcal" type="number" min="800" step="50" value="1800"></div>
+          <div class="field"><label for="metaProtein">Meta de proteína (g/dia)</label><input id="metaProtein" type="number" min="30" step="5" value="120"></div>
+          <div class="field"><label for="metaWater">Meta de água (ml/dia)</label><input id="metaWater" type="number" min="500" step="250" value="2500"></div>
+        </div>
+        <div id="meals"></div>
+        <div class="totals" id="planTotals"></div>
+        <div class="actions">
+          <button class="btn btn-primary" data-action="save-plan">Salvar plano</button>
+          <button class="btn" data-action="plan-message">Gerar mensagem de entrega</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINANCEIRO ============ -->
+    <section class="view" id="view-financeiro">
+      <div class="stats" id="financeStats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"></div>
+      <div class="grid">
+        <div class="card col-7">
+          <div class="card-head"><div><h2>Recebimentos</h2><p class="sub">Marque como pago e o painel atualiza na hora.</p></div></div>
+          <div id="payments"></div>
+        </div>
+        <div class="card col-5">
+          <div class="card-head"><div><h2>Pacotes ativos</h2><p class="sub">Acompanhe quantas consultas restam para cada paciente.</p></div></div>
+          <div id="packages"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MENSAGENS ============ -->
+    <section class="view" id="view-mensagens">
+      <div class="msg-layout">
+        <div class="card">
+          <div class="card-head"><div><h2>Mensagens prontas</h2>
+          <p class="sub">A mensagem já nasce com o nome, o momento do plano e os dados do paciente. É só copiar e colar no WhatsApp.</p></div></div>
+          <div class="field" style="margin-bottom:14px"><label for="msgPatient">Paciente</label><select id="msgPatient"></select></div>
+          <div class="field"><label for="msgType">Tipo de mensagem</label>
+            <select id="msgType">
+              <option value="primeira-semana">Primeira semana do plano</option>
+              <option value="retorno">Hora de voltar (retorno)</option>
+              <option value="pacote">Pacote acabando</option>
+              <option value="plano-pronto">Plano alimentar pronto</option>
+              <option value="confirmacao">Confirmação de consulta</option>
+              <option value="cobranca">Cobrança gentil</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" data-action="copy-message">Copiar mensagem</button>
+            <button class="btn" data-action="mark-warned">Marcar como avisado</button>
+          </div>
+        </div>
+        <div class="phone">
+          <p class="who" id="msgWho"></p>
+          <div class="bubble" id="msgPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot-note">Demonstração comercial com pacientes e valores fictícios, criada para você visualizar o sistema com o seu nome e a sua marca. Na versão completa, os dados são os do seu consultório.</p>
+  </main>
+</div>
+
+<!-- Navegação inferior (mobile) -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação"></nav>
+
+<!-- Modal: personalizar -->
+<div class="overlay" id="personalizeOverlay" role="dialog" aria-modal="true" aria-labelledby="personalizeTitle">
+  <div class="modal modal-wide">
+    <h2 id="personalizeTitle">Personalizar para prospectar</h2>
+    <p class="sub">Preencha uma vez e a demo inteira muda na hora. Depois copie o link já personalizado ou a DM pronta e cole no Instagram dela.</p>
+
+    <div class="photo-row">
+      <div class="photo-preview" id="photoPreview">CD</div>
+      <div class="grow"><b>Foto ou logo dela</b><span>Aparece na lateral e no topo. Fica só neste aparelho — não vai no link.</span></div>
+      <label class="file-label" for="proPhoto">Enviar foto</label>
+      <input id="proPhoto" type="file" accept="image/*" hidden>
+      <button class="btn btn-sm" data-action="remove-photo" id="removePhoto" hidden>Remover</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label for="proName">Nome da profissional</label><input id="proName" value="Dra. Camila Duarte" autocomplete="off" placeholder="Ex.: Dra. Ana Paula Silva"></div>
+      <div class="field"><label for="proClinic">Consultório / marca</label><input id="proClinic" value="NutriVida Consultório" autocomplete="off" placeholder="Ex.: Ana Paula Nutrição"></div>
+      <div class="field"><label for="proCity">Cidade</label><input id="proCity" autocomplete="off" placeholder="Ex.: Montes Claros · MG"></div>
+      <div class="field"><label for="proInsta">Instagram</label><input id="proInsta" autocomplete="off" placeholder="@anapaula.nutri"></div>
+      <div class="field full"><label for="proFocus">Foco de atendimento</label><input id="proFocus" value="Emagrecimento e saúde metabólica" autocomplete="off"></div>
+    </div>
+
+    <div class="field"><label>Cor do sistema — 1 clique</label>
+      <div class="swatches" id="swatches">
+        <button class="swatch" data-action="theme" data-theme="verde" aria-pressed="true"><i style="background:#1e5c3a"></i>Verde</button>
+        <button class="swatch" data-action="theme" data-theme="terracota" aria-pressed="false"><i style="background:#a34a24"></i>Terracota</button>
+        <button class="swatch" data-action="theme" data-theme="petroleo" aria-pressed="false"><i style="background:#14606f"></i>Petróleo</button>
+        <button class="swatch" data-action="theme" data-theme="rosa" aria-pressed="false"><i style="background:#a13a63"></i>Rosa</button>
+        <button class="swatch" data-action="theme" data-theme="roxo" aria-pressed="false"><i style="background:#5b4396"></i>Roxo</button>
+        <button class="swatch" data-action="theme" data-theme="dourado" aria-pressed="false"><i style="background:#8a6d1f"></i>Dourado</button>
+      </div>
+    </div>
+
+    <div class="field"><label for="baseLink">Link público alternativo (opcional)</label>
+      <input id="baseLink" autocomplete="off" inputmode="url" placeholder="Deixe vazio para usar o link público atual da demo">
+      <p class="hint">Não precisa colar nada: o link personalizado e a DM já saem completos automaticamente a partir do link público da demo. Use este campo só se um dia trocar esse link — o que você colar aqui substitui a base (também aceita <b>?base=</b> na URL).</p>
+    </div>
+    <div class="field"><label>Link personalizado dela</label><div class="link-preview" id="linkPreview"></div></div>
+
+    <div class="actions stack">
+      <div class="row2">
+        <button class="btn btn-primary" data-action="copy-link">Copiar link personalizado</button>
+        <button class="btn btn-primary" data-action="copy-dm">Copiar mensagem de abordagem</button>
+      </div>
+      <div class="row2">
+        <button class="btn" data-action="clear-personalize">Nova prospectada (limpar)</button>
+        <button class="btn" data-action="close-personalize">Ver a demo personalizada</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: registro rápido -->
+<div class="overlay" id="recordOverlay" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+  <div class="modal">
+    <h2 id="recordTitle">Registro rápido de consulta</h2>
+    <p class="sub" id="recordSub"></p>
+    <div class="field"><label for="recordPatient">Paciente</label><select id="recordPatient"></select></div>
+    <div class="field"><label for="recordWeight">Peso de hoje (kg)</label><input id="recordWeight" type="number" step="0.1" min="30" placeholder="Ex.: 74,6"></div>
+    <div class="field"><label for="recordAdherence">Adesão ao plano</label>
+      <select id="recordAdherence"><option>Ótima</option><option selected>Boa</option><option>Regular</option><option>Precisa de atenção</option></select>
+    </div>
+    <div class="field"><label for="recordNotes">Observações</label><textarea id="recordNotes" rows="3" placeholder="Ex.: relatou menos fome à noite; ajustar lanche da tarde."></textarea></div>
+    <div class="actions">
+      <button class="btn" data-action="close-record">Cancelar</button>
+      <button class="btn btn-primary" data-action="save-record">Salvar registro</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

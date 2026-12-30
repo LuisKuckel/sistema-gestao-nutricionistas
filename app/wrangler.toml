@@ -1,0 +1,23 @@
+# Worker + assets estáticos + D1 do sistema de gestão para nutricionistas.
+name = "sistema-nutricionistas"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+# Sem nodejs_compat: o código usa só Web APIs (fetch, WebCrypto).
+
+# Frontend estático em app/public. run_worker_first garante que /api/*
+# sempre passe pelo Worker (senão o fallback de SPA responderia antes);
+# o restante é servido como asset, com fallback para index.html (SPA).
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sistema-nutricionistas"
+# PLACEHOLDER: trocar pelo database_id real após criar o banco com
+#   npx wrangler d1 create sistema-nutricionistas
+# (o comando imprime o id; cole aqui antes do deploy/migration remota).
+database_id = "PREENCHER_APOS_CRIAR_O_D1"
+migrations_dir = "migrations"

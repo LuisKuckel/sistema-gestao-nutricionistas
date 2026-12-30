@@ -1,22 +1,32 @@
 # Roadmap de melhorias
 
-## Agora — base do projeto
-- [x] Demo de prospecção em arquivo único, com dados fictícios e personalização por URL
+## Base do projeto
+- [x] Demo de prospecção com dados fictícios e personalização por URL
 - [x] Repositório no GitHub com a demo versionada
-- [x] Código organizado em arquivos separados (`index.html`, `css/styles.css`, `js/data.js`, `js/app.js`), sem mudar visual nem comportamento
+- [x] Código organizado em arquivos separados, sem mudar visual nem comportamento
+- [x] Demo separada em `demo/`, pronta para publicar num subdomínio próprio
 
-## Próximas melhorias da demo (prospecção)
+## Produto real — v1 (em `app/`, Cloudflare Worker + D1 gratuito)
+- [x] Cadastro e login da nutricionista (senha com PBKDF2, sessão por cookie HttpOnly)
+- [x] Isolamento total de dados por conta
+- [x] Pacientes: cadastrar, buscar, ficha, editar, excluir
+- [x] Agenda: agendar, próximas consultas, realizada/cancelada, editar, excluir
+- [x] Financeiro: lançamentos pagos/pendentes, marcar pago, recebido no mês e a receber
+- [x] Painel com números reais do banco
+- [ ] Deploy de verdade na Cloudflare (criar conta/D1, preencher `database_id`, apontar subdomínios `app.` e `demo.`)
+
+## Próximas etapas do produto
+- [ ] Planos alimentares completos (montar, salvar por paciente, entregar)
+- [ ] Mensagens de WhatsApp prontas dentro do produto (retorno, primeira semana do plano etc.)
+- [ ] Recuperação de senha por e-mail
+- [ ] Evolução de peso ao longo do tempo (histórico de pesagens + gráfico na ficha)
+- [ ] Retornos automáticos: lista de quem chamar hoje a partir da agenda
+- [ ] Exportar/backup dos dados da conta
+- [ ] Modelo de cobrança (valor único, mensalidade ou combo com site) e controle de acesso de quem pagou
+
+## Demo (prospecção)
 - [ ] Revisar textos e telas com base nas respostas das primeiras abordagens
-- [ ] Vídeo de navegação narrado (feito em 30/12/2026, fora do repositório)
-
-## Do demo para o produto real
-Itens a decidir com o Luis antes de implementar:
-
-- [ ] Persistência de dados de verdade (hoje os dados são fictícios e fixos)
-- [ ] Cadastro/edição de pacientes, consultas e planos pela própria nutricionista
-- [ ] Login e contas separadas por profissional
-- [ ] Hospedagem e domínio
-- [ ] Modelo de cobrança (valor único, mensalidade ou combo com site)
+- [x] Vídeo de navegação narrado (feito em 30/12/2026, fora do repositório)
 
 ## Oferta atual (definida pelo Luis)
 - Sistema de gestão: R$ 397
