@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="verde">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Demo — Sistema para Nutricionistas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f6f0; --surface:#ffffff; --surface2:#edf3e9; --ink:#17261c; --muted:#63736a;
+    --line:#dfe8db; --side:#123524; --side-ink:#eaf4ec; --side-muted:#a9c4b2;
+    --brand:#1e5c3a; --brand2:#2e7d4f; --accent:#c3e88a; --accent-ink:#2c4d12;
+    --amber-bg:#fdf3e0; --amber:#96690f; --red-bg:#fdecea; --red:#b3372c;
+    --blue-bg:#e8f0fd; --blue:#2b5cb8; --shadow:0 10px 30px rgba(23,54,36,.08);
+    --radius:18px;
+  }
+  html[data-theme="terracota"]{ --side:#4a2417; --side-muted:#d9b8a6; --brand:#a34a24; --brand2:#c05f33; --accent:#f2c48d; --accent-ink:#5c3410; --surface2:#f7ede6; --line:#ecdccf; --bg:#faf4ee; }
+  html[data-theme="petroleo"]{ --side:#0d2f38; --side-muted:#a5c6cf; --brand:#14606f; --brand2:#1b7f92; --accent:#9fe3d8; --accent-ink:#0d4440; --surface2:#e7f2f2; --line:#d5e6e6; --bg:#eff5f5; }
+  html[data-theme="rosa"]{ --side:#4a1f33; --side-muted:#e0b3c6; --brand:#a13a63; --brand2:#c04f7d; --accent:#f7c8d8; --accent-ink:#5c1f3a; --surface2:#f9ecf1; --line:#eed5df; --bg:#fbf3f6; }
+  html[data-theme="roxo"]{ --side:#2e2148; --side-muted:#c2b3e0; --brand:#5b4396; --brand2:#7359b5; --accent:#d5c6f5; --accent-ink:#37255e; --surface2:#efebf8; --line:#ddd3ef; --bg:#f5f2fa; }
+  html[data-theme="dourado"]{ --side:#40331a; --side-muted:#ddc99a; --brand:#8a6d1f; --brand2:#a8862c; --accent:#f2dd9e; --accent-ink:#54400e; --surface2:#f7f1de; --line:#eadfc0; --bg:#faf6ea; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1410; --surface:#16211a; --surface2:#1d2c22; --ink:#e8f2ea; --muted:#9db3a4; --line:#27392d;
+      --amber-bg:#3a2f14; --amber:#f0c46c; --red-bg:#3d1d1a; --red:#ff9d92; --blue-bg:#1b2c4a; --blue:#9dbdf5;
+      --shadow:0 10px 30px rgba(0,0,0,.35); }
+    html[data-theme="terracota"]{ --bg:#17100c; --surface:#241812; --surface2:#2e2018; --line:#3d2b20; }
+    html[data-theme="petroleo"]{ --bg:#0a1416; --surface:#122126; --surface2:#18303a; --line:#22414d; }
+    html[data-theme="rosa"]{ --bg:#180d12; --surface:#26141d; --surface2:#331b27; --line:#472636; }
+    html[data-theme="roxo"]{ --bg:#120e1c; --surface:#1d1730; --surface2:#282040; --line:#372c56; }
+    html[data-theme="dourado"]{ --bg:#17130a; --surface:#26200f; --surface2:#332b16; --line:#473c1e; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .card,.meal,.field,.grid>*,.patients-layout>*,.msg-layout>*{min-width:0}
+  select{max-width:100%}
+  .meal li .grow{min-width:0;overflow-wrap:anywhere}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:38px}
+  h1,h2,h3{margin:0;letter-spacing:-.02em}
+  p{margin:0}
+  .app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100dvh}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{background:var(--side);color:var(--side-ink);padding:26px 18px;display:flex;flex-direction:column;gap:26px;
+    position:sticky;top:0;height:100dvh}
+  .brand{display:flex;gap:12px;align-items:center;padding:2px 6px}
+  .brand .avatar{width:46px;height:46px;border-radius:14px;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+  .brand b{display:block;font-size:15px;line-height:1.25}
+  .brand span{font-size:12px;color:var(--side-muted);display:block;line-height:1.35}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav button{display:flex;align-items:center;gap:11px;background:none;border:0;color:var(--side-muted);
+    padding:11px 12px;border-radius:12px;font-weight:600;font-size:14.5px;text-align:left;width:100%}
+  .nav button svg{width:19px;height:19px;flex:none}
+  .nav button:hover{color:var(--side-ink);background:rgba(255,255,255,.06)}
+  .nav button.active{background:rgba(255,255,255,.12);color:#fff}
+  .nav .count{margin-left:auto;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:800;
+    min-width:21px;height:21px;border-radius:99px;display:grid;place-items:center;padding:0 6px}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+  .price-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 14px}
+  .price-card small{color:var(--side-muted);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .price-card b{display:block;font-size:21px;margin-top:2px}
+  .price-card span{font-size:12px;color:var(--side-muted)}
+  .btn-personalizar{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;font-weight:800;padding:12px}
+
+  /* ---------- Main ---------- */
+  main{padding:26px clamp(16px,3.5vw,40px) 60px;max-width:1220px;width:100%;margin:0 auto}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .demo-badge{background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:12.5px;
+    padding:7px 12px;border-radius:99px;display:inline-flex;gap:7px;align-items:center}
+  .demo-badge::before{content:"";width:8px;height:8px;border-radius:99px;background:currentColor}
+  .topbar .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px}
+  .btn:hover{border-color:var(--brand2)}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand2)}
+  .btn-soft{background:var(--surface2);border-color:transparent;color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .btn-soft{color:var(--accent)} }
+  .btn-sm{padding:6px 12px;font-size:13px;border-radius:10px;min-height:36px}
+  .btn:disabled{opacity:.55;cursor:default}
+
+  .view{display:none}
+  .view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){ .view.active{animation:none} html{scroll-behavior:auto} }
+
+  .hero{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;border-radius:22px;
+    padding:clamp(22px,3.5vw,34px);display:flex;gap:20px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+  .hero h1{font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+  .hero p{color:rgba(255,255,255,.85);margin-top:8px;font-size:15px;max-width:52ch;line-height:1.55}
+  .hero .date-chip{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    border-radius:14px;padding:12px 16px;text-align:center;min-width:118px}
+  .hero .date-chip b{display:block;font-size:26px;line-height:1}
+  .hero .date-chip span{font-size:12px;color:rgba(255,255,255,.85);text-transform:capitalize}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .stat small{color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+  .stat b{display:block;font-size:28px;margin:4px 0 2px;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h2{font-size:17px}
+  .card .sub{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.5}
+  .card-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .card-head .spacer{flex:1}
+  .col-7{grid-column:span 7}.col-5{grid-column:span 5}.col-6{grid-column:span 6}.col-12{grid-column:span 12}
+
+  .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .row:first-of-type{border-top:0;padding-top:2px}
+  .row .grow{flex:1;min-width:150px}
+  .row .actions-inline{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .row b{font-size:14.5px;display:block}
+  .row .meta{font-size:13px;color:var(--muted);margin-top:1px;line-height:1.45}
+  .row.done{opacity:.55}
+  .row.done b{text-decoration:line-through}
+  .avatar{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13.5px;flex:none}
+  .time{font-weight:800;font-size:14px;background:var(--surface2);border-radius:10px;padding:7px 9px;min-width:56px;text-align:center;flex:none}
+  .tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .tag-green{background:var(--surface2);color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .tag-green{color:var(--accent)} }
+  .tag-amber{background:var(--amber-bg);color:var(--amber)}
+  .tag-red{background:var(--red-bg);color:var(--red)}
+  .tag-blue{background:var(--blue-bg);color:var(--blue)}
+  .empty{color:var(--muted);font-size:14px;padding:14px 0 4px;line-height:1.55}
+
+  /* Pacientes */
+  .patients-layout{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:16px;align-items:start}
+  .search{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 14px;font-size:14.5px;margin-bottom:8px}
+  .patient-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;
+    border-radius:14px;padding:11px 10px;min-height:60px}
+  .patient-item:hover{background:var(--surface2)}
+  .patient-item.selected{background:var(--surface2);border-color:var(--line)}
+  .patient-item b{font-size:14.5px;display:block}
+  .patient-item .meta{font-size:12.5px;color:var(--muted)}
+  .detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .detail-grid .box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .detail-grid small{color:var(--muted);font-weight:700;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
+  .detail-grid b{display:block;font-size:17px;margin-top:3px}
+  .detail-grid span{font-size:12.5px;color:var(--muted)}
+  .alert{display:flex;gap:10px;align-items:flex-start;background:var(--red-bg);color:var(--red);
+    border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.5;font-weight:600}
+  .alert svg{width:19px;height:19px;flex:none;margin-top:1px}
+  .progress{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--brand2);border-radius:99px;transition:width .3s ease}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:104px;margin-top:14px}
+  .bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bars .bar i{width:100%;max-width:44px;background:var(--brand2);border-radius:8px 8px 3px 3px;display:block;min-height:8px}
+  .bars .bar:last-child i{background:var(--brand)}
+  .bars .bar span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+
+  /* Plano alimentar */
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .field select,.field input,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);
+    border-radius:12px;padding:11px 13px;font-size:14.5px}
+  .metas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .meal{border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:12px;background:var(--bg)}
+  .meal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .meal-head b{font-size:15px}
+  .meal-head span{color:var(--muted);font-size:13px}
+  .meal ul{list-style:none;margin:10px 0 0;padding:0}
+  .meal li{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+  .meal li .grow{flex:1}
+  .meal li .kcal{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .icon-btn{background:none;border:0;color:var(--muted);font-size:17px;width:36px;height:36px;border-radius:9px;flex:none}
+  .icon-btn:hover{background:var(--red-bg);color:var(--red)}
+  .add-row{display:flex;gap:8px;margin-top:12px}
+  .add-row select{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:10px 12px;font-size:14px}
+  .totals{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .totals .box{background:var(--surface2);border-radius:14px;padding:14px 16px}
+  .totals b{font-size:20px}
+  .totals span{color:var(--muted);font-size:13px}
+  .totals .progress{margin-top:9px;background:var(--surface)}
+
+  /* Mensagens */
+  .msg-layout{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;align-items:start}
+  .phone{background:var(--surface2);border:1px solid var(--line);border-radius:22px;padding:20px}
+  .bubble{background:var(--surface);border-radius:4px 16px 16px 16px;padding:16px 18px;font-size:15px;line-height:1.65;
+    white-space:pre-wrap;box-shadow:var(--shadow);max-width:560px}
+  .phone .who{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:10px}
+
+  /* Modais e toast */
+  .overlay{position:fixed;inset:0;background:rgba(10,25,16,.55);display:none;place-items:end center;z-index:50;padding:0}
+  .overlay.open{display:grid}
+  .modal{background:var(--surface);width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:24px}
+  @media (min-width:640px){ .overlay{place-items:center;padding:20px} .modal{border-radius:22px} }
+  .modal h2{font-size:20px}
+  .modal .sub{color:var(--muted);font-size:14px;margin:5px 0 18px;line-height:1.55}
+  .modal .field{margin-bottom:14px}
+  .modal .actions{justify-content:flex-end}
+  .brand .avatar,.mobile-top .avatar{overflow:hidden}
+  .brand .avatar img,.mobile-top .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .pro-meta{font-size:11.5px;color:var(--side-muted);display:block;line-height:1.35}
+  .hero-meta{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .hero-meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:99px;
+    padding:5px 11px;font-size:12.5px;font-weight:700;color:#fff}
+  .hero-meta span:empty{display:none}
+  .modal-wide{width:min(640px,100%)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .form-grid .full{grid-column:1/-1}
+  .field .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .swatch{display:flex;align-items:center;gap:9px;border:2px solid var(--line);background:var(--bg);
+    border-radius:12px;padding:9px 11px;font-weight:700;font-size:13.5px;text-align:left;min-height:46px}
+  .swatch i{width:22px;height:22px;border-radius:8px;flex:none}
+  .swatch[aria-pressed="true"]{border-color:var(--brand);background:var(--surface2)}
+  .photo-row{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px dashed var(--line);
+    border-radius:14px;padding:13px 15px;margin-bottom:14px}
+  .photo-preview{width:54px;height:54px;border-radius:16px;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;overflow:hidden}
+  .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-row .grow{flex:1;min-width:0}
+  .photo-row b{font-size:14px;display:block}
+  .photo-row span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+  .file-label{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);
+    border-radius:12px;padding:10px 15px;font-weight:700;font-size:14px;cursor:pointer;min-height:42px}
+  .link-preview{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;
+    padding:11px 13px;font-size:13px;color:var(--muted);word-break:break-all;line-height:1.55}
+  .modal .actions.stack{flex-direction:column;align-items:stretch}
+  .modal .actions.stack .btn{width:100%;padding:13px 16px}
+  .modal .actions .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media (max-width:560px){ .form-grid{grid-template-columns:1fr} .swatches{grid-template-columns:1fr 1fr}
+    .modal .actions .row2{grid-template-columns:1fr} .photo-row{flex-wrap:wrap} }
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--side);color:#fff;padding:13px 20px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;
+    opacity:0;pointer-events:none;transition:.25s ease;max-width:min(92vw,480px);text-align:center;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (min-width:861px){ .toast{bottom:28px} }
+
+  .mobile-top{display:none}
+  .bottom-nav{display:none}
+  .foot-note{color:var(--muted);font-size:12.5px;margin-top:22px;line-height:1.6}
+
+  @media (max-width:1020px){
+    .col-7,.col-5,.col-6{grid-column:span 12}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .patients-layout,.msg-layout{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr}
+    .sidebar{display:none}
+    main{padding:16px 14px 118px}
+    .mobile-top{display:flex;align-items:center;gap:11px;background:var(--side);color:var(--side-ink);
+      margin:-16px -14px 16px;padding:16px}
+    .mobile-top .avatar{width:42px;height:42px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:14px}
+    .mobile-top b{display:block;font-size:14.5px;line-height:1.25}
+    .mobile-top span{font-size:12px;color:var(--side-muted)}
+    .mobile-top .btn-personalizar{margin-left:auto;padding:10px 14px;font-size:13.5px}
+    .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
+      background:var(--surface);border-top:1px solid var(--line);
+      padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .bottom-nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:11px;font-weight:700;color:var(--muted);padding:7px 2px;border-radius:11px;min-height:52px;position:relative}
+    .bottom-nav button svg{width:21px;height:21px}
+    .bottom-nav button.active{color:var(--brand);background:var(--surface2)}
+    @media (prefers-color-scheme: dark){ .bottom-nav button.active{color:var(--accent)} }
+    .bottom-nav .count{position:absolute;top:3px;right:calc(50% - 22px);background:var(--brand2);color:#fff;
+      font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+    .detail-grid{grid-template-columns:repeat(2,1fr)}
+    .metas{grid-template-columns:1fr}
+    .totals{grid-template-columns:1fr}
+    .hero .date-chip{margin-left:0}
+    .row{flex-wrap:wrap}
+    .row .actions-inline{margin-left:auto}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="avatar" data-pro-initials>CD</div>
+      <div><b data-pro-name>Dra. Camila Duarte</b><span data-pro-clinic>NutriVida Consultório</span><span class="pro-meta" data-pro-meta></span></div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <div class="price-card">
+        <small>Sistema completo</small>
+        <b>R$ 397</b>
+        <span>pagamento único · personalizado com seu nome e sua marca</span>
+      </div>
+      <button class="btn-personalizar" data-action="open-personalize">Personalizar demo</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Topo (mobile) -->
+    <div class="mobile-top">
+      <div class="avatar" data-pro-initials>CD</div>
+      <div><b data-pro-name>Dra. Camila Duarte</b><span data-pro-clinic>NutriVida Consultório</span><span class="pro-meta" data-pro-meta></span></div>
+      <button class="btn-personalizar" data-action="open-personalize">Personalizar</button>
+    </div>
+
+    <div class="topbar">
+      <span class="demo-badge">Demonstração · dados fictícios</span>
+      <span class="spacer"></span>
+      <button class="btn" data-action="open-personalize">Trocar nome e marca</button>
+      <button class="btn btn-primary" data-action="new-record">+ Registrar consulta</button>
+    </div>
+
+    <!-- ============ HOJE ============ -->
+    <section class="view active" id="view-hoje">
+      <div class="hero">
+        <div>
+          <h1 id="greeting">Bom dia, Dra. Camila</h1>
+          <p id="heroSummary"></p>
+          <div class="hero-meta"><span data-pro-focus></span><span data-pro-city></span><span data-pro-insta></span></div>
+        </div>
+        <div class="date-chip"><b id="dateDay">–</b><span id="dateLabel">–</span></div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="grid">
+        <div class="card col-7">
+          <div class="card-head">
+            <div><h2>Consultas de hoje</h2><p class="sub">Confirme presença e registre o atendimento em segundos.</p></div>
+          </div>
+          <div id="appointments"></div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-head">
+            <div><h2>Pacientes para chamar</h2><p class="sub">Quem precisa de você hoje — sem depender da memória.</p></div>
+            <span class="spacer"></span><span class="tag tag-amber" id="callCount"></span>
+          </div>
+          <div id="callList"></div>
+        </div>
+
+        <div class="card col-7">
+          <div class="card-head">
+            <div><h2>Planos para entregar</h2><p class="sub">Monte no sistema e marque como entregue quando enviar.</p></div>
+            <span class="spacer"></span><span class="tag tag-blue" id="deliveryCount"></span>
+          </div>
+          <div id="deliveries"></div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-head">
+            <div><h2>Financeiro rápido</h2><p class="sub">Quem pagou, quem deve e o que entra esta semana.</p></div>
+          </div>
+          <div id="financeMini"></div>
+          <div class="actions"><button class="btn btn-soft" data-action="goto" data-view="financeiro">Ver financeiro completo</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PACIENTES ============ -->
+    <section class="view" id="view-pacientes">
+      <div class="patients-layout">
+        <div class="card">
+          <div class="card-head"><div><h2>Pacientes</h2><p class="sub">Toque em um paciente para ver a ficha e a evolução.</p></div></div>
+          <input class="search" id="patientSearch" type="search" placeholder="Buscar paciente…" aria-label="Buscar paciente">
+          <div id="patientList"></div>
+        </div>
+        <div class="card" id="patientDetail"></div>
+      </div>
+    </section>
+
+    <!-- ============ PLANO ALIMENTAR ============ -->
+    <section class="view" id="view-plano">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Montar plano alimentar</h2>
+          <p class="sub">Escolha o paciente, defina as metas e adicione os alimentos. O sistema soma calorias e proteína e avisa sobre alergias.</p></div>
+        </div>
+        <div class="field" style="max-width:420px">
+          <label for="planPatient">Paciente</label>
+          <select id="planPatient"></select>
+        </div>
+        <div id="planAllergy" style="margin-top:14px"></div>
+        <div class="metas">
+          <div class="field"><label for="metaKcal">Meta de calorias (kcal/dia)</label><input id="metaKcal" type="number" min="800" step="50" value="1800"></div>
+          <div class="field"><label for="metaProtein">Meta de proteína (g/dia)</label><input id="metaProtein" type="number" min="30" step="5" value="120"></div>
+          <div class="field"><label for="metaWater">Meta de água (ml/dia)</label><input id="metaWater" type="number" min="500" step="250" value="2500"></div>
+        </div>
+        <div id="meals"></div>
+        <div class="totals" id="planTotals"></div>
+        <div class="actions">
+          <button class="btn btn-primary" data-action="save-plan">Salvar plano</button>
+          <button class="btn" data-action="plan-message">Gerar mensagem de entrega</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINANCEIRO ============ -->
+    <section class="view" id="view-financeiro">
+      <div class="stats" id="financeStats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"></div>
+      <div class="grid">
+        <div class="card col-7">
+          <div class="card-head"><div><h2>Recebimentos</h2><p class="sub">Marque como pago e o painel atualiza na hora.</p></div></div>
+          <div id="payments"></div>
+        </div>
+        <div class="card col-5">
+          <div class="card-head"><div><h2>Pacotes ativos</h2><p class="sub">Acompanhe quantas consultas restam para cada paciente.</p></div></div>
+          <div id="packages"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MENSAGENS ============ -->
+    <section class="view" id="view-mensagens">
+      <div class="msg-layout">
+        <div class="card">
+          <div class="card-head"><div><h2>Mensagens prontas</h2>
+          <p class="sub">A mensagem já nasce com o nome, o momento do plano e os dados do paciente. É só copiar e colar no WhatsApp.</p></div></div>
+          <div class="field" style="margin-bottom:14px"><label for="msgPatient">Paciente</label><select id="msgPatient"></select></div>
+          <div class="field"><label for="msgType">Tipo de mensagem</label>
+            <select id="msgType">
+              <option value="primeira-semana">Primeira semana do plano</option>
+              <option value="retorno">Hora de voltar (retorno)</option>
+              <option value="pacote">Pacote acabando</option>
+              <option value="plano-pronto">Plano alimentar pronto</option>
+              <option value="confirmacao">Confirmação de consulta</option>
+              <option value="cobranca">Cobrança gentil</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" data-action="copy-message">Copiar mensagem</button>
+            <button class="btn" data-action="mark-warned">Marcar como avisado</button>
+          </div>
+        </div>
+        <div class="phone">
+          <p class="who" id="msgWho"></p>
+          <div class="bubble" id="msgPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot-note">Demonstração comercial com pacientes e valores fictícios, criada para você visualizar o sistema com o seu nome e a sua marca. Na versão completa, os dados são os do seu consultório.</p>
+  </main>
+</div>
+
+<!-- Navegação inferior (mobile) -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação"></nav>
+
+<!-- Modal: personalizar -->
+<div class="overlay" id="personalizeOverlay" role="dialog" aria-modal="true" aria-labelledby="personalizeTitle">
+  <div class="modal modal-wide">
+    <h2 id="personalizeTitle">Personalizar para prospectar</h2>
+    <p class="sub">Preencha uma vez e a demo inteira muda na hora. Depois copie o link já personalizado ou a DM pronta e cole no Instagram dela.</p>
+
+    <div class="photo-row">
+      <div class="photo-preview" id="photoPreview">CD</div>
+      <div class="grow"><b>Foto ou logo dela</b><span>Aparece na lateral e no topo. Fica só neste aparelho — não vai no link.</span></div>
+      <label class="file-label" for="proPhoto">Enviar foto</label>
+      <input id="proPhoto" type="file" accept="image/*" hidden>
+      <button class="btn btn-sm" data-action="remove-photo" id="removePhoto" hidden>Remover</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label for="proName">Nome da profissional</label><input id="proName" value="Dra. Camila Duarte" autocomplete="off" placeholder="Ex.: Dra. Ana Paula Silva"></div>
+      <div class="field"><label for="proClinic">Consultório / marca</label><input id="proClinic" value="NutriVida Consultório" autocomplete="off" placeholder="Ex.: Ana Paula Nutrição"></div>
+      <div class="field"><label for="proCity">Cidade</label><input id="proCity" autocomplete="off" placeholder="Ex.: Montes Claros · MG"></div>
+      <div class="field"><label for="proInsta">Instagram</label><input id="proInsta" autocomplete="off" placeholder="@anapaula.nutri"></div>
+      <div class="field full"><label for="proFocus">Foco de atendimento</label><input id="proFocus" value="Emagrecimento e saúde metabólica" autocomplete="off"></div>
+    </div>
+
+    <div class="field"><label>Cor do sistema — 1 clique</label>
+      <div class="swatches" id="swatches">
+        <button class="swatch" data-action="theme" data-theme="verde" aria-pressed="true"><i style="background:#1e5c3a"></i>Verde</button>
+        <button class="swatch" data-action="theme" data-theme="terracota" aria-pressed="false"><i style="background:#a34a24"></i>Terracota</button>
+        <button class="swatch" data-action="theme" data-theme="petroleo" aria-pressed="false"><i style="background:#14606f"></i>Petróleo</button>
+        <button class="swatch" data-action="theme" data-theme="rosa" aria-pressed="false"><i style="background:#a13a63"></i>Rosa</button>
+        <button class="swatch" data-action="theme" data-theme="roxo" aria-pressed="false"><i style="background:#5b4396"></i>Roxo</button>
+        <button class="swatch" data-action="theme" data-theme="dourado" aria-pressed="false"><i style="background:#8a6d1f"></i>Dourado</button>
+      </div>
+    </div>
+
+    <div class="field"><label for="baseLink">Link público alternativo (opcional)</label>
+      <input id="baseLink" autocomplete="off" inputmode="url" placeholder="Deixe vazio para usar o link público atual da demo">
+      <p class="hint">Não precisa colar nada: o link personalizado e a DM já saem completos automaticamente a partir do link público da demo. Use este campo só se um dia trocar esse link — o que você colar aqui substitui a base (também aceita <b>?base=</b> na URL).</p>
+    </div>
+    <div class="field"><label>Link personalizado dela</label><div class="link-preview" id="linkPreview"></div></div>
+
+    <div class="actions stack">
+      <div class="row2">
+        <button class="btn btn-primary" data-action="copy-link">Copiar link personalizado</button>
+        <button class="btn btn-primary" data-action="copy-dm">Copiar mensagem de abordagem</button>
+      </div>
+      <div class="row2">
+        <button class="btn" data-action="clear-personalize">Nova prospectada (limpar)</button>
+        <button class="btn" data-action="close-personalize">Ver a demo personalizada</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: registro rápido -->
+<div class="overlay" id="recordOverlay" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+  <div class="modal">
+    <h2 id="recordTitle">Registro rápido de consulta</h2>
+    <p class="sub" id="recordSub"></p>
+    <div class="field"><label for="recordPatient">Paciente</label><select id="recordPatient"></select></div>
+    <div class="field"><label for="recordWeight">Peso de hoje (kg)</label><input id="recordWeight" type="number" step="0.1" min="30" placeholder="Ex.: 74,6"></div>
+    <div class="field"><label for="recordAdherence">Adesão ao plano</label>
+      <select id="recordAdherence"><option>Ótima</option><option selected>Boa</option><option>Regular</option><option>Precisa de atenção</option></select>
+    </div>
+    <div class="field"><label for="recordNotes">Observações</label><textarea id="recordNotes" rows="3" placeholder="Ex.: relatou menos fome à noite; ajustar lanche da tarde."></textarea></div>
+    <div class="actions">
+      <button class="btn" data-action="close-record">Cancelar</button>
+      <button class="btn btn-primary" data-action="save-record">Salvar registro</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Dados fictícios da demonstração ================= */
+var state = {
+  pro: { nome: "Dra. Camila Duarte", clinica: "NutriVida Consultório", foco: "Emagrecimento e saúde metabólica",
+         cidade: "", insta: "", cor: "verde", foto: "" },
+  baseLink: "",
+  view: "hoje",
+  selectedPatient: "mariana",
+  recordAppointment: null,
+  patients: [
+    { id:"mariana", nome:"Mariana Costa", idade:34, objetivo:"Emagrecimento", alergia:"Amendoim", cor:"#dcebd2", corTexto:"#2c5a1e",
+      diaPlano:6, ultima:"há 6 dias", retorno:"em 8 dias", pacoteTotal:8, pacoteUsadas:5,
+      pesos:[78.4,77.6,76.8,76.1,75.4,74.9], adesao:"Boa", devido:0,
+      obs:"Primeira semana do plano novo. Relatou dificuldade com o jantar em dias de plantão." },
+    { id:"juliana", nome:"Juliana Ramos", idade:28, objetivo:"Ganho de massa muscular", alergia:"", cor:"#f6e3c8", corTexto:"#7a5210",
+      diaPlano:32, ultima:"há 21 dias", retorno:"vencido há 6 dias", pacoteTotal:6, pacoteUsadas:4,
+      pesos:[57.2,57.8,58.4,58.9,59.3], adesao:"Ótima", devido:0,
+      obs:"Treina 5x por semana. Precisa reajustar proteína no pós-treino." },
+    { id:"carlos", nome:"Carlos Eduardo Silva", idade:47, objetivo:"Controle de glicemia", alergia:"", cor:"#d8e4f6", corTexto:"#2b4d8f",
+      diaPlano:45, ultima:"há 14 dias", retorno:"amanhã", pacoteTotal:10, pacoteUsadas:7,
+      pesos:[96.8,95.9,95.1,94.2,93.6,93.1], adesao:"Regular", devido:180,
+      obs:"Exames recentes com melhora. Reforçar caminhada após o almoço." },
+    { id:"fernanda", nome:"Fernanda Lima", idade:39, objetivo:"Emagrecimento", alergia:"Lactose", cor:"#f6d8e0", corTexto:"#8f2b4d",
+      diaPlano:58, ultima:"há 12 dias", retorno:"em 3 dias", pacoteTotal:8, pacoteUsadas:7,
+      pesos:[84.2,83.1,82.0,81.2,80.4,79.8], adesao:"Boa", devido:0,
+      obs:"Pacote na última consulta. Momento ideal para renovação." },
+    { id:"rafael", nome:"Rafael Souza", idade:31, objetivo:"Performance esportiva", alergia:"", cor:"#d2ecec", corTexto:"#14606f",
+      diaPlano:4, ultima:"há 4 dias", retorno:"em 10 dias", pacoteTotal:6, pacoteUsadas:1,
+      pesos:[72.5,72.4], adesao:"Boa", devido:0,
+      obs:"Começou o plano esta semana. Acompanhar energia nos treinos longos." },
+    { id:"beatriz", nome:"Beatriz Almeida", idade:52, objetivo:"Saúde intestinal", alergia:"Glúten", cor:"#e6dcf6", corTexto:"#4d2b8f",
+      diaPlano:70, ultima:"há 28 dias", retorno:"vencido há 13 dias", pacoteTotal:8, pacoteUsadas:6,
+      pesos:[68.9,68.2,67.8,67.5,67.1], adesao:"Regular", devido:250,
+      obs:"Sem retorno há quase um mês. Chamar com mensagem de cuidado." }
+  ],
+  appointments: [
+    { hora:"08:30", paciente:"mariana", tipo:"Retorno · revisão do plano", status:"confirmada" },
+    { hora:"09:30", paciente:"rafael", tipo:"Retorno · primeira semana", status:"confirmada" },
+    { hora:"11:00", paciente:"carlos", tipo:"Retorno · exames", status:"aguardando" },
+    { hora:"14:00", paciente:"fernanda", tipo:"Retorno · última do pacote", status:"confirmada" },
+    { hora:"16:30", paciente:"juliana", tipo:"Avaliação física", status:"aguardando" }
+  ],
+  deliveries: [
+    { paciente:"rafael", titulo:"Plano alimentar — performance", prazo:"entregar hoje", done:false },
+    { paciente:"mariana", titulo:"Plano ajustado — dias de plantão", prazo:"entregar hoje", done:false },
+    { paciente:"fernanda", titulo:"Cardápio sem lactose — semana 9", prazo:"entregar amanhã", done:false }
+  ],
+  calls: [
+    { paciente:"mariana", motivo:"primeira-semana", rotulo:"Primeira semana do plano", detalhe:"Dia 6 do plano novo — perguntar como foi a adaptação", done:false },
+    { paciente:"rafael", motivo:"primeira-semana", rotulo:"Primeira semana do plano", detalhe:"Dia 4 do plano — checar energia nos treinos", done:false },
+    { paciente:"beatriz", motivo:"retorno", rotulo:"Hora de voltar", detalhe:"Retorno vencido há 13 dias", done:false },
+    { paciente:"juliana", motivo:"retorno", rotulo:"Hora de voltar", detalhe:"Retorno vencido há 6 dias", done:false },
+    { paciente:"fernanda", motivo:"pacote", rotulo:"Pacote acabando", detalhe:"Resta 1 consulta do pacote de 8", done:false }
+  ],
+  payments: [
+    { paciente:"carlos", descricao:"Parcela 2 do pacote de 10 consultas", valor:180, venc:"venceu ontem", status:"atrasado" },
+    { paciente:"beatriz", descricao:"Consulta avulsa + plano", valor:250, venc:"venceu há 5 dias", status:"atrasado" },
+    { paciente:"fernanda", descricao:"Renovação do pacote (proposta enviada)", valor:720, venc:"aguardando retorno", status:"pendente" },
+    { paciente:"mariana", descricao:"Pacote de 8 consultas", valor:720, venc:"pago via Pix", status:"pago" },
+    { paciente:"rafael", descricao:"Pacote de 6 consultas", valor:540, venc:"pago no cartão", status:"pago" },
+    { paciente:"juliana", descricao:"Pacote de 6 consultas", valor:540, venc:"pago via Pix", status:"pago" }
+  ]
+};
+
+var FOODS = [
+  { nome:"Ovos mexidos (2 un.)", kcal:180, proteina:13, alergeno:"" },
+  { nome:"Iogurte grego natural (170 g)", kcal:150, proteina:15, alergeno:"lactose" },
+  { nome:"Aveia com banana", kcal:290, proteina:8, alergeno:"" },
+  { nome:"Pão integral com queijo minas", kcal:260, proteina:11, alergeno:"glúten" },
+  { nome:"Frango grelhado (150 g)", kcal:250, proteina:46, alergeno:"" },
+  { nome:"Arroz integral (1 xícara)", kcal:215, proteina:5, alergeno:"" },
+  { nome:"Batata-doce assada (200 g)", kcal:172, proteina:3, alergeno:"" },
+  { nome:"Salada completa com azeite", kcal:140, proteina:4, alergeno:"" },
+  { nome:"Peixe assado (150 g)", kcal:220, proteina:38, alergeno:"" },
+  { nome:"Pasta de amendoim (1 col. sopa)", kcal:95, proteina:4, alergeno:"amendoim" },
+  { nome:"Whey protein (1 dose)", kcal:120, proteina:24, alergeno:"lactose" },
+  { nome:"Frutas vermelhas (1 xícara)", kcal:85, proteina:1, alergeno:"" },
+  { nome:"Castanhas mistas (30 g)", kcal:180, proteina:5, alergeno:"" },
+  { nome:"Sopa de legumes com frango", kcal:240, proteina:22, alergeno:"" }
+];
+
+var plan = {
+  paciente: "mariana",
+  meals: [
+    { nome:"Café da manhã", hora:"07:30", itens:[0,2] },
+    { nome:"Almoço", hora:"12:30", itens:[4,5,7] },
+    { nome:"Lanche da tarde", hora:"16:00", itens:[11,12] },
+    { nome:"Jantar", hora:"19:30", itens:[13] }
+  ]
+};
+
+/* ================= Utilidades ================= */
+function $(sel){ return document.querySelector(sel); }
+function patient(id){ return state.patients.filter(function(p){return p.id===id;})[0]; }
+function firstName(nome){ return nome.split(" ")[0]; }
+function initials(nome){
+  var clean = nome.replace(/^(Dra\.|Dr\.)\s*/i,"");
+  var parts = clean.split(" ").filter(Boolean);
+  return ((parts[0]||"")[0]||"") + ((parts[1]||"")[0]||"");
+}
+function money(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function avatarHtml(p, size){
+  return '<div class="avatar" style="background:'+p.cor+';color:'+p.corTexto+(size?';width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.36)+'px':'')+'">'+esc(initials(p.nome))+'</div>';
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+
+/* ================= Navegação ================= */
+var VIEWS = [
+  { id:"hoje", rotulo:"Hoje", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+  { id:"pacientes", rotulo:"Pacientes", icon:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 14.9c1.7.8 2.5 2.4 2.5 5.1"/>' },
+  { id:"plano", rotulo:"Plano", icon:'<path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>' },
+  { id:"financeiro", rotulo:"Financeiro", icon:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>' },
+  { id:"mensagens", rotulo:"Mensagens", icon:'<path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/>' }
+];
+function pendingCalls(){ return state.calls.filter(function(c){return !c.done;}).length; }
+function renderNav(){
+  var html = VIEWS.map(function(v){
+    var badge = v.id==="hoje" && pendingCalls()>0 ? '<span class="count">'+pendingCalls()+'</span>' : "";
+    return '<button data-action="goto" data-view="'+v.id+'" class="'+(state.view===v.id?"active":"")+'">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+v.icon+'</svg>'+
+      v.rotulo + badge + '</button>';
+  }).join("");
+  $("#sideNav").innerHTML = html;
+  $("#bottomNav").innerHTML = html;
+}
+function goto(view){
+  state.view = view;
+  VIEWS.forEach(function(v){ $("#view-"+v.id).classList.toggle("active", v.id===view); });
+  renderNav();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ================= Personalização ================= */
+function normalizeInsta(v){
+  var h = String(v||"").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/\/+$/,"").replace(/^@+/,"");
+  return h ? "@" + h : "";
+}
+function renderPro(){
+  document.querySelectorAll("[data-pro-name]").forEach(function(el){ el.textContent = state.pro.nome; });
+  document.querySelectorAll("[data-pro-clinic]").forEach(function(el){ el.textContent = state.pro.clinica; });
+  var meta = [state.pro.cidade, state.pro.insta].filter(Boolean).join(" · ");
+  document.querySelectorAll("[data-pro-meta]").forEach(function(el){ el.textContent = meta; el.style.display = meta ? "" : "none"; });
+  document.querySelectorAll("[data-pro-focus]").forEach(function(el){ el.textContent = state.pro.foco || ""; });
+  document.querySelectorAll("[data-pro-city]").forEach(function(el){ el.textContent = state.pro.cidade || ""; });
+  document.querySelectorAll("[data-pro-insta]").forEach(function(el){ el.textContent = state.pro.insta || ""; });
+  document.querySelectorAll("[data-pro-initials]").forEach(function(el){
+    if (state.pro.foto) el.innerHTML = '<img src="'+state.pro.foto+'" alt="Foto de '+esc(state.pro.nome)+'">';
+    else el.textContent = initials(state.pro.nome).toUpperCase();
+  });
+  var pp = $("#photoPreview");
+  if (pp) pp.innerHTML = state.pro.foto ? '<img src="'+state.pro.foto+'" alt="">' : esc(initials(state.pro.nome).toUpperCase());
+  var rm = $("#removePhoto"); if (rm) rm.hidden = !state.pro.foto;
+  var h = new Date().getHours();
+  var saud = h < 12 ? "Bom dia" : (h < 18 ? "Boa tarde" : "Boa noite");
+  $("#greeting").textContent = saud + ", " + state.pro.nome.replace(/\s+\S+$/,"");
+  document.title = "Demo — " + state.pro.clinica;
+  updateLinkPreview();
+  renderMessage();
+}
+function personalizedParams(){
+  var q = new URLSearchParams();
+  if (state.pro.nome) q.set("nome", state.pro.nome);
+  if (state.pro.clinica) q.set("clinica", state.pro.clinica);
+  if (state.pro.cidade) q.set("cidade", state.pro.cidade);
+  if (state.pro.insta) q.set("insta", state.pro.insta.replace(/^@/,""));
+  if (state.pro.foco) q.set("foco", state.pro.foco);
+  q.set("cor", state.pro.cor);
+  return "?" + q.toString();
+}
+/* Link público da demo: base padrão para o link personalizado sair completo
+   automaticamente. O campo opcional (ou ?base=) substitui esta base. */
+var DEFAULT_BASE_LINK = "https://muse.ai/s/demo-sistema-nutricionistas-xef7poxmvo1fxi/U0AE4TAk1McEj9891Y35bCWBsXpFV3NpIrfEXBJIof8";
+function personalizedLink(){
+  var base = state.baseLink.trim() || DEFAULT_BASE_LINK;
+  return base.split("#")[0].split("?")[0] + personalizedParams();
+}
+function updateLinkPreview(){
+  var el = $("#linkPreview");
+  if (el) el.textContent = personalizedLink();
+}
+function outreachMessage(){
+  var nome = firstName(state.pro.nome.replace(/^(Dra\.|Dr\.)\s*/i,""));
+  var link = personalizedLink();
+  return "Oi, " + nome + "! Vi seu perfil" + (state.pro.cidade ? " aqui de " + state.pro.cidade.split("·")[0].trim() : "") +
+    " e montei uma demonstração rápida de um sistema para nutricionistas já com seu nome e sua marca — agenda do dia, planos para entregar, pacientes para chamar de volta e financeiro, tudo num lugar só.\n\n" +
+    "Dá uma olhada: " + link + "\n\n" +
+    "Se fizer sentido para o seu consultório, te mostro como fica com seus pacientes de verdade. O sistema completo sai por R$ 397, pagamento único.";
+}
+function copyText(text, msg){
+  function done(){ toast(msg); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function applyTheme(cor){
+  var valid = ["verde","terracota","petroleo","rosa","roxo","dourado"];
+  if (valid.indexOf(cor) < 0) cor = "verde";
+  state.pro.cor = cor;
+  document.documentElement.setAttribute("data-theme", cor);
+  document.querySelectorAll(".swatch").forEach(function(s){
+    s.setAttribute("aria-pressed", s.getAttribute("data-theme")===cor ? "true" : "false");
+  });
+  updateLinkPreview();
+}
+function syncPersonalizeInputs(){
+  $("#proName").value = state.pro.nome;
+  $("#proClinic").value = state.pro.clinica;
+  $("#proCity").value = state.pro.cidade;
+  $("#proInsta").value = state.pro.insta;
+  $("#proFocus").value = state.pro.foco;
+}
+function readUrlParams(){
+  var q = new URLSearchParams(window.location.search);
+  function get(){ for (var k=0;k<arguments.length;k++){ var v = q.get(arguments[k]); if (v) return v.trim(); } return ""; }
+  var nome = get("nome","name"), clinica = get("clinica","consultorio","marca"),
+      cidade = get("cidade","city"), insta = get("insta","instagram"),
+      foco = get("foco","especialidade"), cor = get("cor","tema","theme").toLowerCase();
+  if (nome) state.pro.nome = nome;
+  if (clinica) state.pro.clinica = clinica;
+  if (cidade) state.pro.cidade = cidade;
+  if (insta) state.pro.insta = normalizeInsta(insta);
+  if (foco) state.pro.foco = foco;
+  var base = get("base","linkpublico");
+  if (base){ state.baseLink = base; $("#baseLink").value = base; }
+  applyTheme(cor || "verde");
+  syncPersonalizeInputs();
+}
+
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  var today = new Date();
+  $("#dateDay").textContent = today.getDate();
+  $("#dateLabel").textContent = today.toLocaleDateString("pt-BR",{weekday:"long", month:"long"});
+  var pendDeliveries = state.deliveries.filter(function(d){return !d.done;}).length;
+  var aReceber = state.payments.filter(function(p){return p.status!=="pago";}).reduce(function(s,p){return s+p.valor;},0);
+  $("#heroSummary").textContent = "Você tem " + state.appointments.length + " consultas hoje, " +
+    pendDeliveries + (pendDeliveries===1?" plano":" planos") + " para entregar e " +
+    pendingCalls() + (pendingCalls()===1?" paciente esperando":" pacientes esperando") +
+    " um retorno seu. Tudo em um só lugar — sem planilha e sem depender da memória.";
+
+  $("#stats").innerHTML =
+    stat("Consultas hoje", state.appointments.length, state.appointments.filter(function(a){return a.status==="confirmada";}).length + " confirmadas") +
+    stat("Planos p/ entregar", pendDeliveries, "monte e envie pelo sistema") +
+    stat("Pacientes p/ chamar", pendingCalls(), "retornos e primeira semana") +
+    stat("A receber", money(aReceber), "pacotes e consultas em aberto");
+
+  $("#appointments").innerHTML = state.appointments.map(function(a,i){
+    var p = patient(a.paciente);
+    var tag = a.status==="confirmada" ? '<span class="tag tag-green">Confirmada</span>'
+      : a.status==="concluida" ? '<span class="tag tag-blue">Concluída</span>'
+      : '<span class="tag tag-amber">Aguardando confirmação</span>';
+    var btn = a.status==="concluida"
+      ? '<button class="btn btn-sm" data-action="select-patient" data-id="'+p.id+'">Ver ficha</button>'
+      : (a.status==="aguardando"
+          ? '<button class="btn btn-sm btn-soft" data-action="confirm-appt" data-i="'+i+'">Confirmar</button>'
+          : '') +
+        ' <button class="btn btn-sm btn-primary" data-action="record-appt" data-i="'+i+'">Registrar</button>';
+    return '<div class="row'+(a.status==="concluida"?" done":"")+'"><div class="time">'+a.hora+'</div>'+avatarHtml(p)+
+      '<div class="grow"><b>'+esc(p.nome)+'</b><div class="meta">'+esc(a.tipo)+' · '+esc(p.objetivo)+'</div></div>'+
+      tag+'<span class="actions-inline">'+btn+'</span></div>';
+  }).join("");
+
+  $("#callCount").textContent = pendingCalls() + " pendentes";
+  var tagClass = {"primeira-semana":"tag-green","retorno":"tag-amber","pacote":"tag-blue"};
+  $("#callList").innerHTML = state.calls.map(function(c,i){
+    var p = patient(c.paciente);
+    return '<div class="row'+(c.done?" done":"")+'">'+avatarHtml(p)+
+      '<div class="grow"><b>'+esc(p.nome)+'</b><div class="meta">'+esc(c.detalhe)+'</div>'+
+      '<span class="tag '+tagClass[c.motivo]+'" style="display:inline-block;margin-top:5px">'+esc(c.rotulo)+'</span></div>'+
+      (c.done ? '<span class="tag tag-green">Avisado</span>'
+        : '<span class="actions-inline"><button class="btn btn-sm btn-soft" data-action="call-message" data-i="'+i+'">Mensagem</button> '+
+          '<button class="btn btn-sm" data-action="call-done" data-i="'+i+'">Marcar avisado</button></span>')+
+      '</div>';
+  }).join("") || '<p class="empty">Ninguém esperando retorno. Dia em dia!</p>';
+
+  $("#deliveryCount").textContent = pendDeliveries + " pendentes";
+  $("#deliveries").innerHTML = state.deliveries.map(function(d,i){
+    var p = patient(d.paciente);
+    return '<div class="row'+(d.done?" done":"")+'">'+avatarHtml(p)+
+      '<div class="grow"><b>'+esc(d.titulo)+'</b><div class="meta">'+esc(p.nome)+' · '+esc(d.prazo)+'</div></div>'+
+      (d.done ? '<span class="tag tag-green">Entregue</span>'
+        : '<span class="actions-inline"><button class="btn btn-sm" data-action="delivery-plan" data-id="'+p.id+'">Montar</button> '+
+          '<button class="btn btn-sm btn-primary" data-action="delivery-done" data-i="'+i+'">Marcar entregue</button></span>')+
+      '</div>';
+  }).join("");
+
+  var recebido = state.payments.filter(function(p){return p.status==="pago";}).reduce(function(s,p){return s+p.valor;},0);
+  var atrasado = state.payments.filter(function(p){return p.status==="atrasado";});
+  $("#financeMini").innerHTML =
+    '<div class="row"><div class="grow"><b>'+money(recebido)+'</b><div class="meta">recebido neste mês</div></div><span class="tag tag-green">Em dia</span></div>'+
+    '<div class="row"><div class="grow"><b>'+money(aReceber)+'</b><div class="meta">a receber ('+atrasado.length+' em atraso)</div></div><span class="tag tag-amber">Atenção</span></div>'+
+    atrasado.map(function(pay){
+      var p = patient(pay.paciente);
+      return '<div class="row">'+avatarHtml(p)+'<div class="grow"><b>'+esc(p.nome)+'</b><div class="meta">'+money(pay.valor)+' · '+esc(pay.venc)+'</div></div>'+
+        '<button class="btn btn-sm btn-soft" data-action="charge-message" data-id="'+p.id+'">Cobrar com gentileza</button></div>';
+    }).join("");
+  renderNav();
+}
+function stat(rotulo, valor, nota){
+  return '<div class="stat"><small>'+rotulo+'</small><b>'+valor+'</b><span>'+nota+'</span></div>';
+}
+
+/* ================= Pacientes ================= */
+function renderPatientList(){
+  var q = ($("#patientSearch").value || "").toLowerCase();
+  var list = state.patients.filter(function(p){ return p.nome.toLowerCase().indexOf(q) >= 0 || p.objetivo.toLowerCase().indexOf(q) >= 0; });
+  $("#patientList").innerHTML = list.map(function(p){
+    var atual = p.pesos[p.pesos.length-1], diff = (atual - p.pesos[0]).toFixed(1).replace(".",",");
+    return '<button class="patient-item'+(p.id===state.selectedPatient?" selected":"")+'" data-action="select-patient" data-id="'+p.id+'">'+
+      avatarHtml(p)+'<span class="grow" style="flex:1"><b>'+esc(p.nome)+'</b>'+
+      '<span class="meta">'+esc(p.objetivo)+' · '+(diff>0?"+":"")+diff+' kg</span></span>'+
+      (p.alergia ? '<span class="tag tag-red">Alergia</span>' : '')+'</button>';
+  }).join("") || '<p class="empty">Nenhum paciente encontrado para essa busca.</p>';
+}
+function renderPatientDetail(){
+  var p = patient(state.selectedPatient);
+  var atual = p.pesos[p.pesos.length-1];
+  var diff = (atual - p.pesos[0]);
+  var restantes = p.pacoteTotal - p.pacoteUsadas;
+  var max = Math.max.apply(null,p.pesos), min = Math.min.apply(null,p.pesos);
+  var bars = p.pesos.map(function(w){
+    var h = 22 + ((w - min) / Math.max(0.1,(max-min))) * 62;
+    return '<div class="bar"><span>'+String(w).replace(".",",")+'</span><i style="height:'+h+'%"></i></div>';
+  }).join("");
+  $("#patientDetail").innerHTML =
+    '<div class="card-head">'+avatarHtml(p,52)+
+      '<div><h2>'+esc(p.nome)+'</h2><p class="sub">'+p.idade+' anos · '+esc(p.objetivo)+' · dia '+p.diaPlano+' do plano</p></div>'+
+      '<span class="spacer"></span>'+(p.devido>0?'<span class="tag tag-red">Deve '+money(p.devido)+'</span>':'<span class="tag tag-green">Financeiro em dia</span>')+
+    '</div>'+
+    (p.alergia ? '<div class="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.1"/></svg><span><b>Alergia: '+esc(p.alergia)+'.</b> O sistema avisa antes de incluir qualquer alimento com esse ingrediente no plano.</span></div>' : '')+
+    '<div class="detail-grid">'+
+      '<div class="box"><small>Peso atual</small><b>'+String(atual).replace(".",",")+' kg</b><span>'+(diff<=0?"−":"+")+String(Math.abs(diff).toFixed(1)).replace(".",",")+' kg desde o início</span></div>'+
+      '<div class="box"><small>Adesão ao plano</small><b>'+esc(p.adesao)+'</b><span>última consulta '+esc(p.ultima)+'</span></div>'+
+      '<div class="box"><small>Próximo retorno</small><b style="font-size:15px;padding-top:3px">'+esc(p.retorno)+'</b><span>pacote: '+restantes+' de '+p.pacoteTotal+' restantes</span></div>'+
+    '</div>'+
+    '<h3 style="font-size:15px">Evolução do peso</h3>'+
+    '<div class="bars">'+bars+'</div>'+
+    '<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px"><b>Pacote de consultas</b><span style="color:var(--muted)">'+p.pacoteUsadas+' de '+p.pacoteTotal+' utilizadas</span></div>'+
+    '<div class="progress"><i style="width:'+Math.round(p.pacoteUsadas/p.pacoteTotal*100)+'%"></i></div></div>'+
+    '<p class="sub" style="margin-top:16px"><b style="color:var(--ink)">Observações:</b> '+esc(p.obs)+'</p>'+
+    '<div class="actions">'+
+      '<button class="btn btn-primary" data-action="record-patient" data-id="'+p.id+'">Registrar consulta</button>'+
+      '<button class="btn" data-action="delivery-plan" data-id="'+p.id+'">Montar plano alimentar</button>'+
+      '<button class="btn" data-action="patient-message" data-id="'+p.id+'">Gerar mensagem</button>'+
+    '</div>';
+}
+
+/* ================= Plano alimentar ================= */
+function planTotals(){
+  var kcal=0, prot=0;
+  plan.meals.forEach(function(m){ m.itens.forEach(function(i){ kcal+=FOODS[i].kcal; prot+=FOODS[i].proteina; }); });
+  return {kcal:kcal, proteina:prot};
+}
+function renderPlan(){
+  var p = patient(plan.paciente);
+  $("#planAllergy").innerHTML = p.alergia
+    ? '<div class="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.1"/></svg><span><b>'+esc(firstName(p.nome))+' tem alergia a '+esc(p.alergia.toLowerCase())+'.</b> Se você tentar adicionar um alimento com esse ingrediente, o sistema bloqueia e avisa.</span></div>'
+    : '';
+  var options = FOODS.map(function(f,i){ return '<option value="'+i+'">'+esc(f.nome)+' · '+f.kcal+' kcal</option>'; }).join("");
+  $("#meals").innerHTML = plan.meals.map(function(m,mi){
+    var mk = m.itens.reduce(function(s,i){return s+FOODS[i].kcal;},0);
+    var items = m.itens.map(function(fi,ii){
+      var f = FOODS[fi];
+      return '<li><span class="grow">'+esc(f.nome)+'</span><span class="kcal">'+f.kcal+' kcal · '+f.proteina+' g proteína</span>'+
+        '<button class="icon-btn" data-action="remove-food" data-meal="'+mi+'" data-item="'+ii+'" aria-label="Remover '+esc(f.nome)+'">×</button></li>';
+    }).join("") || '<li><span class="grow" style="color:var(--muted)">Nenhum alimento ainda.</span></li>';
+    return '<div class="meal"><div class="meal-head"><b>'+esc(m.nome)+'</b><span>'+m.hora+'</span><span class="spacer" style="flex:1"></span><span class="tag tag-green">'+mk+' kcal</span></div>'+
+      '<ul>'+items+'</ul>'+
+      '<div class="add-row"><select id="addFood'+mi+'" aria-label="Alimento para '+esc(m.nome)+'">'+options+'</select>'+
+      '<button class="btn btn-soft" data-action="add-food" data-meal="'+mi+'">Adicionar</button></div></div>';
+  }).join("");
+  var t = planTotals();
+  var metaK = parseInt($("#metaKcal").value,10)||1800, metaP = parseInt($("#metaProtein").value,10)||120;
+  $("#planTotals").innerHTML =
+    '<div class="box"><b>'+t.kcal+' kcal</b> <span>de '+metaK+' kcal da meta</span><div class="progress"><i style="width:'+Math.min(100,Math.round(t.kcal/metaK*100))+'%"></i></div></div>'+
+    '<div class="box"><b>'+t.proteina+' g</b> <span>de proteína · meta de '+metaP+' g</span><div class="progress"><i style="width:'+Math.min(100,Math.round(t.proteina/metaP*100))+'%"></i></div></div>';
+}
+
+/* ================= Financeiro ================= */
+function renderFinance(){
+  var recebido = state.payments.filter(function(p){return p.status==="pago";}).reduce(function(s,p){return s+p.valor;},0);
+  var aberto = state.payments.filter(function(p){return p.status!=="pago";}).reduce(function(s,p){return s+p.valor;},0);
+  var atrasados = state.payments.filter(function(p){return p.status==="atrasado";}).length;
+  $("#financeStats").innerHTML =
+    stat("Recebido no mês", money(recebido), "Pix e cartão") +
+    stat("A receber", money(aberto), atrasados + " em atraso") +
+    stat("Pacotes ativos", state.patients.length, "pacientes em acompanhamento") +
+    stat("Ticket médio", money(640), "por pacote vendido");
+  var tags = { pago:'<span class="tag tag-green">Pago</span>', pendente:'<span class="tag tag-blue">Pendente</span>', atrasado:'<span class="tag tag-red">Atrasado</span>' };
+  $("#payments").innerHTML = state.payments.map(function(pay,i){
+    var p = patient(pay.paciente);
+    return '<div class="row'+(pay.status==="pago"?" done":"")+'">'+avatarHtml(p)+
+      '<div class="grow"><b>'+esc(p.nome)+' · '+money(pay.valor)+'</b><div class="meta">'+esc(pay.descricao)+' · '+esc(pay.venc)+'</div></div>'+
+      tags[pay.status]+
+      (pay.status!=="pago" ? '<span class="actions-inline"><button class="btn btn-sm btn-primary" data-action="pay-done" data-i="'+i+'">Marcar pago</button></span>' : '')+
+      '</div>';
+  }).join("");
+  $("#packages").innerHTML = state.patients.map(function(p){
+    var restantes = p.pacoteTotal - p.pacoteUsadas;
+    return '<div class="row">'+avatarHtml(p)+'<div class="grow"><b>'+esc(p.nome)+'</b>'+
+      '<div class="meta">'+restantes+(restantes===1?" consulta restante":" consultas restantes")+' de '+p.pacoteTotal+'</div>'+
+      '<div class="progress" style="margin-top:7px"><i style="width:'+Math.round(p.pacoteUsadas/p.pacoteTotal*100)+'%"></i></div></div>'+
+      (restantes<=1 ? '<span class="tag tag-amber">Renovar</span>' : '')+'</div>';
+  }).join("");
+}
+
+/* ================= Mensagens ================= */
+function buildMessage(pacienteId, tipo){
+  var p = patient(pacienteId), nome = firstName(p.nome);
+  var assinatura = "\n\n" + state.pro.nome + " · " + state.pro.clinica;
+  var restantes = p.pacoteTotal - p.pacoteUsadas;
+  var msgs = {
+    "primeira-semana": "Oi, "+nome+"! Aqui é a "+state.pro.nome+". Você está no dia "+p.diaPlano+" do plano novo e eu queria saber: como foi essa primeira semana? Alguma refeição foi difícil de seguir?\n\nMe conta por aqui que a gente ajusta o que precisar — o começo é a parte mais importante." ,
+    "retorno": "Oi, "+nome+"! Aqui é a "+state.pro.nome+". Faz um tempinho desde a nossa última consulta ("+p.ultima+") e eu fiquei pensando em você.\n\nQue tal marcarmos seu retorno esta semana para avaliarmos sua evolução e ajustarmos o plano? Tenho horários na quinta e na sexta. Qual funciona melhor para você?",
+    "pacote": "Oi, "+nome+"! Aqui é a "+state.pro.nome+". Você está indo muito bem — já são "+String(Math.abs(p.pesos[p.pesos.length-1]-p.pesos[0]).toFixed(1)).replace(".",",")+" kg de evolução desde que começamos.\n\nSeu pacote está na reta final: resta "+restantes+" consulta. Quer que eu já reserve sua renovação para não interrompermos o acompanhamento?",
+    "plano-pronto": "Oi, "+nome+"! Seu plano alimentar novo já está pronto, montado pensando na sua rotina e no seu objetivo de "+p.objetivo.toLowerCase()+".\n\nDá uma olhada com calma e me chama aqui se surgir qualquer dúvida nas substituições. Combinado?",
+    "confirmacao": "Oi, "+nome+"! Passando para confirmar nossa consulta. Se precisar remarcar, é só me avisar por aqui com antecedência, tá?\n\nAté lá, segue o plano como combinamos.",
+    "cobranca": "Oi, "+nome+"! Tudo bem? Aqui é a "+state.pro.nome+".\n\nPassando só para lembrar do valor em aberto de "+money(p.devido||250)+" referente ao seu acompanhamento. Se já tiver pago, desconsidera esta mensagem, por favor.\n\nQualquer dúvida, me chama por aqui."
+  };
+  return (msgs[tipo] || msgs["retorno"]) + assinatura;
+}
+function renderMessage(){
+  var pid = $("#msgPatient").value || "mariana";
+  var tipo = $("#msgType").value || "primeira-semana";
+  $("#msgWho").textContent = "Mensagem para " + patient(pid).nome + " · pronta para colar no WhatsApp";
+  $("#msgPreview").textContent = buildMessage(pid, tipo);
+}
+function setMessage(pacienteId, tipo){
+  $("#msgPatient").value = pacienteId;
+  if (tipo) $("#msgType").value = tipo;
+  renderMessage();
+  goto("mensagens");
+}
+
+/* ================= Registro rápido ================= */
+function openRecord(pacienteId, appointmentIndex){
+  state.recordAppointment = (typeof appointmentIndex === "number") ? appointmentIndex : null;
+  if (pacienteId) $("#recordPatient").value = pacienteId;
+  var p = patient($("#recordPatient").value);
+  $("#recordSub").textContent = "Anote peso, adesão e observações de " + p.nome + ". A ficha e o gráfico de evolução atualizam na hora.";
+  $("#recordWeight").value = "";
+  $("#recordNotes").value = "";
+  $("#recordOverlay").classList.add("open");
+}
+function saveRecord(){
+  var p = patient($("#recordPatient").value);
+  var peso = parseFloat(String($("#recordWeight").value).replace(",","."));
+  if (peso > 0) p.pesos.push(Math.round(peso*10)/10);
+  p.adesao = $("#recordAdherence").value;
+  var notes = $("#recordNotes").value.trim();
+  if (notes) p.obs = notes;
+  p.ultima = "hoje";
+  if (p.pacoteUsadas < p.pacoteTotal) p.pacoteUsadas++;
+  if (state.recordAppointment !== null) state.appointments[state.recordAppointment].status = "concluida";
+  state.selectedPatient = p.id;
+  $("#recordOverlay").classList.remove("open");
+  renderAll();
+  toast("Consulta de " + firstName(p.nome) + " registrada. Ficha e evolução atualizadas.");
+}
+
+/* ================= Ações ================= */
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+  var i = parseInt(el.getAttribute("data-i"),10);
+  var id = el.getAttribute("data-id");
+
+  if (action === "goto") goto(el.getAttribute("data-view"));
+  else if (action === "open-personalize") $("#personalizeOverlay").classList.add("open");
+  else if (action === "close-personalize"){ $("#personalizeOverlay").classList.remove("open"); toast("Demo personalizada para " + state.pro.nome + "."); }
+  else if (action === "theme") applyTheme(el.getAttribute("data-theme"));
+  else if (action === "copy-link"){
+    copyText(personalizedLink(),
+      "Link personalizado de " + firstName(state.pro.nome.replace(/^(Dra\.|Dr\.)\s*/i,"")) + " copiado.");
+  }
+  else if (action === "copy-dm"){
+    copyText(outreachMessage(), "DM pronta copiada, já com o link dela — é só colar no Instagram.");
+  }
+  else if (action === "remove-photo"){ state.pro.foto = ""; $("#proPhoto").value = ""; renderPro(); }
+  else if (action === "clear-personalize"){
+    state.pro.nome = ""; state.pro.clinica = ""; state.pro.cidade = "";
+    state.pro.insta = ""; state.pro.foco = ""; state.pro.foto = "";
+    $("#proPhoto").value = ""; syncPersonalizeInputs(); renderPro();
+    $("#proName").focus();
+    toast("Pronto para a próxima prospectada.");
+  }
+  else if (action === "confirm-appt"){
+    state.appointments[i].status = "confirmada"; renderDashboard();
+    toast(firstName(patient(state.appointments[i].paciente).nome) + " confirmou presença às " + state.appointments[i].hora + ".");
+  }
+  else if (action === "record-appt") openRecord(state.appointments[i].paciente, i);
+  else if (action === "new-record") openRecord(state.selectedPatient, null);
+  else if (action === "record-patient") openRecord(id, null);
+  else if (action === "close-record") $("#recordOverlay").classList.remove("open");
+  else if (action === "save-record") saveRecord();
+  else if (action === "call-done"){
+    state.calls[i].done = true; renderDashboard();
+    toast(firstName(patient(state.calls[i].paciente).nome) + " marcado(a) como avisado(a).");
+  }
+  else if (action === "call-message") setMessage(state.calls[i].paciente, state.calls[i].motivo);
+  else if (action === "delivery-done"){
+    state.deliveries[i].done = true; renderDashboard();
+    toast("Plano de " + firstName(patient(state.deliveries[i].paciente).nome) + " marcado como entregue.");
+  }
+  else if (action === "delivery-plan"){
+    plan.paciente = id; $("#planPatient").value = id; renderPlan(); goto("plano");
+  }
+  else if (action === "select-patient"){
+    state.selectedPatient = id; renderPatientList(); renderPatientDetail();
+    if (state.view !== "pacientes") goto("pacientes");
+    else if (window.innerWidth <= 1020) $("#patientDetail").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  else if (action === "patient-message") setMessage(id, "retorno");
+  else if (action === "charge-message") setMessage(id, "cobranca");
+  else if (action === "add-food"){
+    var meal = parseInt(el.getAttribute("data-meal"),10);
+    var food = FOODS[parseInt($("#addFood"+meal).value,10)];
+    var p = patient(plan.paciente);
+    if (p.alergia && food.alergeno && p.alergia.toLowerCase() === food.alergeno){
+      toast("Bloqueado: " + food.nome + " contém " + food.alergeno + ", alergia de " + firstName(p.nome) + ".");
+      return;
+    }
+    plan.meals[meal].itens.push(FOODS.indexOf(food));
+    renderPlan();
+  }
+  else if (action === "remove-food"){
+    plan.meals[parseInt(el.getAttribute("data-meal"),10)].itens.splice(parseInt(el.getAttribute("data-item"),10),1);
+    renderPlan();
+  }
+  else if (action === "save-plan"){
+    var p2 = patient(plan.paciente);
+    state.deliveries.forEach(function(d){ if (d.paciente === p2.id) d.done = true; });
+    renderDashboard();
+    toast("Plano de " + firstName(p2.nome) + " salvo (" + planTotals().kcal + " kcal · " + planTotals().proteina + " g de proteína).");
+  }
+  else if (action === "plan-message") setMessage(plan.paciente, "plano-pronto");
+  else if (action === "pay-done"){
+    var pay = state.payments[i]; pay.status = "pago"; pay.venc = "pago agora";
+    var pp = patient(pay.paciente); if (pp.devido >= pay.valor) pp.devido -= pay.valor;
+    renderFinance(); renderDashboard(); renderPatientDetail();
+    toast("Pagamento de " + firstName(pp.nome) + " registrado: " + money(pay.valor) + ".");
+  }
+  else if (action === "copy-message") copyText($("#msgPreview").textContent, "Mensagem copiada. É só colar no WhatsApp.");
+  else if (action === "mark-warned"){
+    var pid = $("#msgPatient").value, tipo = $("#msgType").value, found = false;
+    state.calls.forEach(function(c){ if (c.paciente===pid && c.motivo===tipo && !c.done){ c.done = true; found = true; } });
+    renderDashboard();
+    toast(found ? firstName(patient(pid).nome) + " saiu da lista de pacientes para chamar."
+                : "Mensagem pronta para " + firstName(patient(pid).nome) + ".");
+  }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+document.querySelectorAll(".overlay").forEach(function(ov){
+  ov.addEventListener("click", function(e){ if (e.target === ov) ov.classList.remove("open"); });
+});
+
+/* ================= Ligações de formulário ================= */
+function fillPatientSelects(){
+  var options = state.patients.map(function(p){ return '<option value="'+p.id+'">'+esc(p.nome)+' · '+esc(p.objetivo)+'</option>'; }).join("");
+  $("#planPatient").innerHTML = options;
+  $("#msgPatient").innerHTML = options;
+  $("#recordPatient").innerHTML = options;
+  $("#planPatient").value = plan.paciente;
+  $("#msgPatient").value = "mariana";
+  $("#recordPatient").value = state.selectedPatient;
+}
+$("#patientSearch").addEventListener("input", renderPatientList);
+$("#planPatient").addEventListener("change", function(){ plan.paciente = this.value; renderPlan(); });
+["metaKcal","metaProtein","metaWater"].forEach(function(id){ $("#"+id).addEventListener("input", renderPlan); });
+$("#msgPatient").addEventListener("change", renderMessage);
+$("#msgType").addEventListener("change", renderMessage);
+$("#recordPatient").addEventListener("change", function(){
+  $("#recordSub").textContent = "Anote peso, adesão e observações de " + patient(this.value).nome + ". A ficha e o gráfico de evolução atualizam na hora.";
+});
+$("#proName").addEventListener("input", function(){ state.pro.nome = this.value.trim() || "Sua nutricionista"; renderPro(); });
+$("#proClinic").addEventListener("input", function(){ state.pro.clinica = this.value.trim() || "Seu consultório"; renderPro(); });
+$("#proCity").addEventListener("input", function(){ state.pro.cidade = this.value.trim(); renderPro(); });
+$("#proInsta").addEventListener("input", function(){ state.pro.insta = normalizeInsta(this.value); renderPro(); });
+$("#proInsta").addEventListener("blur", function(){ this.value = state.pro.insta; });
+$("#proFocus").addEventListener("input", function(){ state.pro.foco = this.value.trim(); renderPro(); });
+$("#baseLink").addEventListener("input", function(){ state.baseLink = this.value; updateLinkPreview(); });
+$("#proPhoto").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ state.pro.foto = String(reader.result); renderPro(); toast("Foto aplicada na demo."); };
+  reader.readAsDataURL(file);
+});
+
+function renderAll(){
+  renderPro(); renderDashboard(); renderPatientList(); renderPatientDetail();
+  renderPlan(); renderFinance(); renderMessage();
+}
+fillPatientSelects();
+readUrlParams();
+renderAll();
+</script>
+</body>
+</html>
