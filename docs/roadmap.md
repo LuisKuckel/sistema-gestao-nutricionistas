@@ -16,9 +16,9 @@
 - [ ] Deploy de verdade na Cloudflare (criar conta/D1, preencher `database_id`, apontar subdomínios `app.` e `demo.`)
 
 ## Próximas etapas do produto
-- [ ] Planos alimentares completos (montar, salvar por paciente, entregar)
-- [ ] Mensagens de WhatsApp prontas dentro do produto (retorno, primeira semana do plano etc.)
-- [ ] Recuperação de senha por e-mail
+- [x] Planos alimentares completos com a tabela TACO (597 alimentos, refeições, gramas, cálculo de kcal/macros, metas, alerta de alergia, duplicar/arquivar, enviar no WhatsApp)
+- [x] Mensagens de WhatsApp prontas dentro do produto (boas-vindas, lembrete, retorno, plano novo, cobrança, reativação + histórico por paciente)
+- [x] Recuperação de senha por e-mail (token de uso único de 1 h, envio via Resend; falta configurar a conta/domínio no deploy)
 - [ ] Evolução de peso ao longo do tempo (histórico de pesagens + gráfico na ficha)
 - [ ] Retornos automáticos: lista de quem chamar hoje a partir da agenda
 - [ ] Exportar/backup dos dados da conta

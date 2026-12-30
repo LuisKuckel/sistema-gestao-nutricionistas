@@ -1,0 +1,16 @@
+# Copie para .dev.vars (nunca commite o .dev.vars de verdade).
+# Em produção, configure como segredos: npx wrangler secret put RESEND_API_KEY
+
+# Chave da API do Resend para o e-mail de recuperação de senha.
+# Sem ela, em produção nenhum e-mail é enviado (a resposta continua genérica).
+RESEND_API_KEY=
+
+# Remetente do e-mail de recuperação. Sem domínio verificado no Resend,
+# só dá para enviar para o e-mail da própria conta Resend usando
+# onboarding@resend.dev. Com domínio verificado, use o seu, ex.:
+# EMAIL_FROM=Sistema de Gestão <contato@seudominio.com.br>
+EMAIL_FROM=Sistema de Gestão <onboarding@resend.dev>
+
+# Só para desenvolvimento local: com DEV_MODE=true e sem RESEND_API_KEY,
+# o link de recuperação aparece no log do `wrangler dev`.
+DEV_MODE=true

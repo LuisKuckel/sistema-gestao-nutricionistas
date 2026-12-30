@@ -220,11 +220,11 @@ main{padding:26px clamp(16px,3.5vw,40px) 60px;max-width:1100px;width:100%;margin
   .mobile-top b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mobile-top span{font-size:11.5px;color:var(--side-muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mobile-top .btn-logout{padding:8px 12px;font-size:13px;min-height:40px}
-  .bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:var(--surface);border-top:1px solid var(--line);
     padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
   .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);
-    font-size:11.5px;font-weight:700;text-decoration:none;padding:7px 2px;border-radius:12px;min-height:52px;justify-content:center}
+    font-size:10.5px;font-weight:700;text-decoration:none;padding:7px 1px;border-radius:12px;min-height:52px;justify-content:center}
   .bottom-nav a svg{width:21px;height:21px}
   .bottom-nav a.active{color:var(--brand);background:var(--surface2)}
   @media (prefers-color-scheme: dark){ .bottom-nav a.active{color:var(--accent)} }
@@ -233,3 +233,47 @@ main{padding:26px clamp(16px,3.5vw,40px) 60px;max-width:1100px;width:100%;margin
   .card{padding:17px}
 }
 @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+
+/* ---------- Planos alimentares, mensagens e recuperação de senha ---------- */
+.form-success{background:var(--surface2);color:var(--brand);border-radius:12px;padding:12px 14px;
+  font-size:14px;font-weight:600;line-height:1.5}
+@media (prefers-color-scheme: dark){ .form-success{color:var(--accent)} }
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.footnote{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5}
+.plan-total{font-size:15px;margin-top:8px;line-height:1.6}
+.goal-row{margin-top:12px}
+.goal-head{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;flex-wrap:wrap}
+.goal-head span{color:var(--muted);font-weight:700}
+.goal-bar{height:9px;background:var(--surface2);border-radius:99px;margin-top:6px;overflow:hidden}
+.goal-bar span{display:block;height:100%;background:var(--brand2);border-radius:99px}
+.goal-bar span.over{background:var(--red)}
+.meal-time{color:var(--muted);font-size:13px;font-weight:700}
+.meal-notes{font-size:13.5px;color:var(--muted);margin-top:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.meal-head{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.meal-head .meal-name{flex:1;min-width:150px;border:1px solid var(--line);background:var(--bg);
+  border-radius:12px;padding:10px 13px;font-size:16px;font-weight:800;min-height:46px}
+.meal-head .meal-time-input{border:1px solid var(--line);background:var(--bg);border-radius:12px;
+  padding:10px 11px;font-size:14.5px;min-height:46px}
+.meal-totals{margin:10px 0 4px}
+.plan-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.plan-item .grow{flex:1;min-width:130px}
+.plan-item b{font-size:14.5px;display:block;overflow-wrap:anywhere}
+.plan-item .meta{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.plan-item .grams{display:flex;align-items:center;gap:5px;flex:none;font-weight:700;color:var(--muted)}
+.plan-item .grams input{width:74px;border:1px solid var(--line);background:var(--bg);border-radius:10px;
+  padding:9px 10px;font-size:14.5px;text-align:right;min-height:42px}
+.food-search{position:relative;margin-top:14px}
+.food-search>input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;
+  padding:11px 14px;font-size:15px;min-height:48px}
+.food-search>input:focus{outline:3px solid rgba(46,125,79,.35);border-color:var(--brand2)}
+.food-results{border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  margin-top:8px;overflow:hidden;box-shadow:var(--shadow);max-height:340px;overflow-y:auto}
+.food-option{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);
+  padding:11px 14px;min-height:52px}
+.food-option:first-child{border-top:0}
+.food-option:hover{background:var(--surface2)}
+.food-option b{display:block;font-size:14px;overflow-wrap:anywhere}
+.food-option span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.food-none{padding:14px;font-size:14px;color:var(--muted)}
+.msg-body{font-size:13.5px;margin-top:8px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px}

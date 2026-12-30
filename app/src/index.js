@@ -41,6 +41,18 @@ import {
   sessionCookie,
   clearSessionCookie,
 } from './auth.js';
+import {
+  searchFoods,
+  listMealPlans,
+  createMealPlan,
+  getMealPlan,
+  updateMealPlan,
+  deleteMealPlan,
+  duplicateMealPlan,
+  shareMealPlanText,
+} from './plans.js';
+import { messageTemplates, logMessage, listMessages } from './messages.js';
+import { forgotPassword, resetPassword } from './password-reset.js';
 
 // ---------------------------------------------------------------------------
 // Mapeadores linha do banco (snake_case) -> API (camelCase)
@@ -412,6 +424,18 @@ async function deletePatient(request, env, id) {
       .bind(id, user.id),
     env.DB.prepare('DELETE FROM payments WHERE patient_id = ? AND user_id = ?')
       .bind(id, user.id),
+    env.DB.prepare(
+      `DELETE FROM meal_plan_items WHERE user_id = ? AND plan_id IN
+         (SELECT id FROM meal_plans WHERE patient_id = ? AND user_id = ?)`,
+    ).bind(user.id, id, user.id),
+    env.DB.prepare(
+      `DELETE FROM meal_plan_meals WHERE user_id = ? AND plan_id IN
+         (SELECT id FROM meal_plans WHERE patient_id = ? AND user_id = ?)`,
+    ).bind(user.id, id, user.id),
+    env.DB.prepare('DELETE FROM meal_plans WHERE patient_id = ? AND user_id = ?')
+      .bind(id, user.id),
+    env.DB.prepare('DELETE FROM message_log WHERE patient_id = ? AND user_id = ?')
+      .bind(id, user.id),
     env.DB.prepare('DELETE FROM patients WHERE id = ? AND user_id = ?')
       .bind(id, user.id),
   ]);
@@ -750,6 +774,19 @@ const ROUTES = [
   { method: 'POST', pattern: /^\/api\/payments$/, handler: createPayment },
   { method: 'PUT', pattern: /^\/api\/payments\/([^/]+)$/, handler: updatePayment },
   { method: 'DELETE', pattern: /^\/api\/payments\/([^/]+)$/, handler: deletePayment },
+  { method: 'POST', pattern: /^\/api\/auth\/forgot-password$/, handler: forgotPassword },
+  { method: 'POST', pattern: /^\/api\/auth\/reset-password$/, handler: resetPassword },
+  { method: 'GET', pattern: /^\/api\/foods$/, handler: searchFoods },
+  { method: 'GET', pattern: /^\/api\/meal-plans$/, handler: listMealPlans },
+  { method: 'POST', pattern: /^\/api\/meal-plans$/, handler: createMealPlan },
+  { method: 'GET', pattern: /^\/api\/meal-plans\/([^/]+)$/, handler: getMealPlan },
+  { method: 'PUT', pattern: /^\/api\/meal-plans\/([^/]+)$/, handler: updateMealPlan },
+  { method: 'DELETE', pattern: /^\/api\/meal-plans\/([^/]+)$/, handler: deleteMealPlan },
+  { method: 'POST', pattern: /^\/api\/meal-plans\/([^/]+)\/duplicate$/, handler: duplicateMealPlan },
+  { method: 'GET', pattern: /^\/api\/meal-plans\/([^/]+)\/share-text$/, handler: shareMealPlanText },
+  { method: 'GET', pattern: /^\/api\/messages\/templates$/, handler: messageTemplates },
+  { method: 'GET', pattern: /^\/api\/messages$/, handler: listMessages },
+  { method: 'POST', pattern: /^\/api\/messages\/log$/, handler: logMessage },
 ];
 
 async function handleApi(request, env, pathname) {

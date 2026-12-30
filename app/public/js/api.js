@@ -56,6 +56,25 @@ const API = {
   createPayment: (body) => api("/api/payments", { method: "POST", body }),
   updatePayment: (id, body) => api("/api/payments/" + encodeURIComponent(id), { method: "PUT", body }),
   deletePayment: (id) => api("/api/payments/" + encodeURIComponent(id), { method: "DELETE" }),
+  forgotPassword: (body) => api("/api/auth/forgot-password", { method: "POST", body }),
+  resetPassword: (body) => api("/api/auth/reset-password", { method: "POST", body }),
+  foods: (q) => api("/api/foods?limit=30" + (q ? "&q=" + encodeURIComponent(q) : "")),
+  mealPlans: (patientId, status) => {
+    const params = new URLSearchParams();
+    if (patientId) params.set("patientId", patientId);
+    if (status) params.set("status", status);
+    const qs = params.toString();
+    return api("/api/meal-plans" + (qs ? "?" + qs : ""));
+  },
+  mealPlan: (id) => api("/api/meal-plans/" + encodeURIComponent(id)),
+  createMealPlan: (body) => api("/api/meal-plans", { method: "POST", body }),
+  updateMealPlan: (id, body) => api("/api/meal-plans/" + encodeURIComponent(id), { method: "PUT", body }),
+  deleteMealPlan: (id) => api("/api/meal-plans/" + encodeURIComponent(id), { method: "DELETE" }),
+  duplicateMealPlan: (id) => api("/api/meal-plans/" + encodeURIComponent(id) + "/duplicate", { method: "POST", body: {} }),
+  shareMealPlanText: (id) => api("/api/meal-plans/" + encodeURIComponent(id) + "/share-text"),
+  messageTemplates: (patientId) => api("/api/messages/templates?patientId=" + encodeURIComponent(patientId)),
+  messages: (patientId) => api("/api/messages?patientId=" + encodeURIComponent(patientId)),
+  logMessage: (body) => api("/api/messages/log", { method: "POST", body }),
 };
 
 /* ---------- Helpers ---------- */
@@ -199,9 +218,48 @@ function parseKg(raw) {
   return Math.round(n * 10) / 10;
 }
 
-function whatsappLink(phone) {
+function whatsappLink(phone, text) {
   const digits = String(phone || "").replace(/\D/g, "");
   if (digits.length < 10) return null;
-  const full = digits.startsWith("55") && digits.length >= 12 ? digits : "55" + digits;
-  return "https://wa.me/" + full;
+  let full;
+  if (digits.startsWith("55") && digits.length >= 12) full = digits;
+  else if (digits.length === 10 || digits.length === 11) full = "55" + digits;
+  else return null;
+  return "https://wa.me/" + full + (text ? "?text=" + encodeURIComponent(text) : "");
+}
+
+/* Número no padrão brasileiro: 128 -> "128", 32.04 -> "32,0" (digits=1). */
+function fmtNum(value, digits) {
+  if (value == null || value === "" || isNaN(Number(value))) return "—";
+  const d = digits || 0;
+  return Number(value).toLocaleString("pt-BR", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  });
+}
+
+/* Remove acentos e baixa a caixa (busca e comparação de alergias). */
+function normalizeText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
 }

@@ -98,7 +98,7 @@ export async function dummyVerify(password) {
 
 // ---------- sessão ----------
 
-async function sha256Hex(text) {
+export async function sha256Hex(text) {
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(text));
   return bytesToHex(new Uint8Array(digest));
 }
@@ -162,6 +162,16 @@ export async function requireUser(request, env) {
   const user = await getSessionUser(request, env);
   if (!user) throw new HttpError(401, 'Não autenticado.');
   return user;
+}
+
+// Token aleatório base64url (sessão e recuperação de senha).
+export function randomToken(bytes = 32) {
+  return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(bytes)));
+}
+
+// Invalida todas as sessões da conta (ex.: após trocar a senha).
+export async function destroyAllSessions(env, userId) {
+  await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId).run();
 }
 
 export async function destroySession(request, env) {

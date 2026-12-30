@@ -30,6 +30,8 @@ const ICONS = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>',
   video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c0-2 1.2-3.6 3.2-4.2.2 2.2-1 4-3.2 4.2z"/><path d="M12 7.5c-1.2-1-2.8-1.4-4.4-.8C5.2 7.6 4 10.2 4.6 13c.6 3.4 2.8 7.5 5 7.5 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c2.2 0 4.4-4.1 5-7.5.6-2.8-.6-5.4-3-6.3-1.6-.6-3.2-.2-4.4.8z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>',
 };
 
 /* ---------- Feedback ---------- */
@@ -107,7 +109,9 @@ function navigate(hash) {
 const NAV = [
   { route: "painel", label: "Painel", icon: ICONS.home },
   { route: "pacientes", label: "Pacientes", icon: ICONS.users },
+  { route: "planos", label: "Planos", icon: ICONS.apple },
   { route: "agenda", label: "Agenda", icon: ICONS.calendar },
+  { route: "mensagens", label: "Mensagens", icon: ICONS.chat },
   { route: "financeiro", label: "Financeiro", icon: ICONS.wallet },
 ];
 
@@ -183,6 +187,8 @@ function authView(mode) {
     '<button type="submit" class="btn btn-primary btn-block" id="auth-submit">' +
     (isRegister ? "Criar conta e entrar" : "Entrar") + "</button>" +
     "</form>" +
+    (isRegister ? "" :
+      '<p class="auth-switch"><button type="button" id="auth-forgot">Esqueci minha senha</button></p>') +
     '<p class="auth-switch">' + (isRegister
       ? 'Já tem conta? <button type="button" id="auth-switch">Entrar</button>'
       : 'Ainda não tem conta? <button type="button" id="auth-switch">Criar conta</button>') + "</p>" +
@@ -191,6 +197,10 @@ function authView(mode) {
   document.getElementById("auth-switch").addEventListener("click", () => {
     location.hash = isRegister ? "#/login" : "#/cadastro";
   });
+  const forgotBtn = document.getElementById("auth-forgot");
+  if (forgotBtn) {
+    forgotBtn.addEventListener("click", () => { location.hash = "#/esqueci-senha"; });
+  }
 
   const form = document.getElementById("auth-form");
   const errorEl = document.getElementById("auth-error");
@@ -230,6 +240,117 @@ function authView(mode) {
   });
   const firstInput = form.querySelector("input");
   if (firstInput) firstInput.focus();
+}
+
+/* ---------- Recuperação de senha ---------- */
+function authCardHtml(title, sub, innerHtml) {
+  return (
+    '<div class="auth"><div class="auth-card">' +
+    '<div class="auth-brand"><div class="logo">' + ICONS.leaf + "</div>" +
+    "<div><b>Sistema de Gestão</b><span>para nutricionistas</span></div></div>" +
+    "<h1>" + esc(title) + '</h1><p class="sub">' + esc(sub) + "</p>" +
+    innerHtml + "</div></div>"
+  );
+}
+
+function forgotPasswordView() {
+  $app.innerHTML = authCardHtml(
+    "Esqueci minha senha",
+    "Informe o e-mail da sua conta. Se ela existir, enviamos um link para você criar uma senha nova (vale por 1 hora).",
+    '<form class="form" id="forgot-form" novalidate>' +
+    '<div class="field"><label for="f-email">E-mail</label>' +
+    '<input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com" required></div>' +
+    '<div class="form-error" id="forgot-error" role="alert" hidden></div>' +
+    '<div class="form-success" id="forgot-success" role="status" hidden></div>' +
+    '<button type="submit" class="btn btn-primary btn-block" id="forgot-submit">Enviar link de recuperação</button>' +
+    "</form>" +
+    '<p class="auth-switch">Lembrou a senha? <button type="button" id="forgot-back">Entrar</button></p>'
+  );
+  document.getElementById("forgot-back").addEventListener("click", () => {
+    location.hash = "#/login";
+  });
+  const form = document.getElementById("forgot-form");
+  const errorEl = document.getElementById("forgot-error");
+  const successEl = document.getElementById("forgot-success");
+  const submitBtn = document.getElementById("forgot-submit");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl.hidden = true;
+    successEl.hidden = true;
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errorEl.textContent = "Informe um e-mail válido.";
+      errorEl.hidden = false;
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Enviando…";
+    try {
+      const data = await API.forgotPassword({ email });
+      successEl.textContent = data.message ||
+        "Se existir uma conta com este e-mail, enviamos um link para redefinir a senha.";
+      successEl.hidden = false;
+      submitBtn.textContent = "Link solicitado";
+    } catch (err) {
+      errorEl.textContent = err.message || "Algo deu errado. Tente novamente.";
+      errorEl.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Enviar link de recuperação";
+    }
+  });
+  form.email.focus();
+}
+
+function resetPasswordView(token) {
+  $app.innerHTML = authCardHtml(
+    "Criar senha nova",
+    "Escolha uma senha nova para a sua conta. Ao salvar, você entra com ela na tela de login e as sessões abertas são encerradas.",
+    '<form class="form" id="reset-form" novalidate>' +
+    '<div class="field"><label for="f-password">Senha nova</label>' +
+    '<input id="f-password" name="password" type="password" autocomplete="new-password" placeholder="Sua senha nova" required>' +
+    '<p class="hint">Use pelo menos 8 caracteres.</p></div>' +
+    '<div class="field"><label for="f-confirm">Repita a senha nova</label>' +
+    '<input id="f-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Repita a senha" required></div>' +
+    '<div class="form-error" id="reset-error" role="alert" hidden></div>' +
+    '<button type="submit" class="btn btn-primary btn-block" id="reset-submit">Salvar senha nova</button>' +
+    "</form>" +
+    '<p class="auth-switch">O link expirou? <button type="button" id="reset-again">Pedir um novo link</button></p>'
+  );
+  document.getElementById("reset-again").addEventListener("click", () => {
+    location.hash = "#/esqueci-senha";
+  });
+  const form = document.getElementById("reset-form");
+  const errorEl = document.getElementById("reset-error");
+  const submitBtn = document.getElementById("reset-submit");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl.hidden = true;
+    const password = form.password.value;
+    const confirm = form.confirm.value;
+    let validation = "";
+    if (!token) validation = "Link inválido ou expirado. Peça um novo link de recuperação.";
+    else if (password.length < 8) validation = "A senha precisa ter pelo menos 8 caracteres.";
+    else if (password !== confirm) validation = "As senhas não conferem. Confira e tente de novo.";
+    if (validation) {
+      errorEl.textContent = validation;
+      errorEl.hidden = false;
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Salvando…";
+    try {
+      await API.resetPassword({ token, password });
+      toast("Senha redefinida. Entre com a senha nova.");
+      location.hash = "#/login";
+      render();
+    } catch (err) {
+      errorEl.textContent = err.message || "Algo deu errado. Tente novamente.";
+      errorEl.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Salvar senha nova";
+    }
+  });
+  form.password.focus();
 }
 
 /* ---------- Painel ---------- */
@@ -282,6 +403,8 @@ async function dashboardView(seq) {
     '<div class="quick-actions">' +
     '<a class="btn btn-primary" href="#/pacientes/novo">' + ICONS.plus + "Novo paciente</a>" +
     '<a class="btn" href="#/agenda/nova">' + ICONS.calendar + "Nova consulta</a>" +
+    '<a class="btn" href="#/planos/novo">' + ICONS.apple + "Novo plano</a>" +
+    '<a class="btn" href="#/mensagens">' + ICONS.chat + "Mensagem pronta</a>" +
     '<a class="btn" href="#/financeiro/novo">' + ICONS.wallet + "Novo lançamento</a></div>" +
     '<section class="stats" aria-label="Resumo">' +
     '<div class="stat"><small>Pacientes ativos</small><b>' + esc(data.activePatients || 0) + "</b><span>em acompanhamento</span></div>" +
@@ -417,6 +540,8 @@ async function patientDetailView(seq, id) {
     "</div>" +
     '<div class="form-actions" style="margin-top:18px">' +
     (wa ? '<a class="btn btn-soft" href="' + esc(wa) + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>' : "") +
+    '<a class="btn" href="#/mensagens?paciente=' + encodeURIComponent(patient.id) + '">' + ICONS.chat + "Mensagem pronta</a>" +
+    '<a class="btn" href="#/planos/novo?paciente=' + encodeURIComponent(patient.id) + '">' + ICONS.apple + "Novo plano</a>" +
     '<a class="btn" href="#/agenda/nova?paciente=' + encodeURIComponent(patient.id) + '">' + ICONS.calendar + "Agendar consulta</a>" +
     '<a class="btn btn-primary" href="#/pacientes/' + encodeURIComponent(patient.id) + '/editar">Editar ficha</a>' +
     "</div></section>" +
@@ -1027,10 +1152,13 @@ function render() {
   const [head, second, third] = parts;
 
   if (!state.user) {
+    if (head === "esqueci-senha") { forgotPasswordView(); return; }
+    if (head === "redefinir-senha") { resetPasswordView(query.token || ""); return; }
     authView(head === "cadastro" ? "cadastro" : "login");
     return;
   }
-  if (!head || head === "login" || head === "cadastro") {
+  if (!head || head === "login" || head === "cadastro" ||
+      head === "esqueci-senha" || head === "redefinir-senha") {
     if (location.hash !== "#/painel") { location.hash = "#/painel"; return; }
     dashboardView(seq);
     return;
@@ -1056,6 +1184,15 @@ function render() {
       else if (second === "novo") paymentFormView(seq, null);
       else if (third === "editar") paymentFormView(seq, second);
       else financeView(seq);
+      break;
+    case "planos":
+      if (!second) mealPlansView(seq, query.paciente || null);
+      else if (second === "novo") mealPlanFormView(seq, null, query.paciente || null);
+      else if (third === "editar") mealPlanFormView(seq, second, null);
+      else mealPlanDetailView(seq, second);
+      break;
+    case "mensagens":
+      messagesView(seq, query.paciente || null);
       break;
     default:
       location.hash = "#/painel";
